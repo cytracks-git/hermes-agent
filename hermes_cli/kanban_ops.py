@@ -58,9 +58,11 @@ def _cmd_tail(args: argparse.Namespace) -> int:
 
 
 def _cmd_dispatch(args: argparse.Namespace) -> int:
-    # Same caps as the gateway dispatch path and the dashboard nudge
-    # (kanban.default_assignee, max_in_progress, max_in_progress_per_profile,
-    # max_spawn), resolved by one shared reader so the three can't drift.
+    # Same caps as the dashboard nudge (kanban.default_assignee,
+    # max_in_progress, max_in_progress_per_profile, max_spawn), via the shared
+    # out-of-gateway reader. The embedded gateway dispatcher parses kanban.* on
+    # its own (gateway/kanban_watchers_dispatcher.py) and passes max_spawn raw,
+    # so an invalid max_spawn (0, negative, non-int) is treated differently there.
     caps = kbd.resolve_dispatch_caps()
     # CLI --max is the more explicit signal, so it wins over kanban.max_spawn.
     cli_max = getattr(args, "max", None)

@@ -237,14 +237,18 @@ def describe_suppression(results: Iterable[Optional["DispatchResult"]]) -> str:
 
 
 def resolve_dispatch_caps(cfg: Optional[dict] = None) -> dict:
-    """``dispatch_once`` keyword caps as the gateway dispatcher resolves them.
+    """``dispatch_once`` keyword caps for the out-of-gateway entry points.
 
-    One reader for every out-of-gateway entry point (``hermes kanban dispatch``,
-    the dashboard nudge). A nudge that calls ``dispatch_once`` with only
-    ``max_spawn`` spawns past ``kanban.max_in_progress`` and the per-profile
-    cap; the embedded dispatcher then sits at the host cap for ticks on end and
-    logs "stuck" for work it never had budget for. Fails open to no caps only
-    when config can't be read, so a broken config.yaml never bricks dispatch.
+    One reader for ``hermes kanban dispatch`` and the dashboard nudge; the
+    embedded gateway dispatcher keeps its own parser
+    (``gateway/kanban_watchers_dispatcher.py``), equal for valid config but it
+    passes ``max_spawn`` through without validation. A nudge that calls
+    ``dispatch_once`` with only ``max_spawn`` spawns past
+    ``kanban.max_in_progress`` and the per-profile cap; the embedded dispatcher
+    then sits at the host cap for ticks on end and logs "stuck" for work it
+    never had budget for. Unreadable config falls back to an empty section:
+    ``max_in_progress`` still gets the memory-derived default and the other
+    caps are None, so a broken config.yaml never bricks dispatch.
     """
     if cfg is None:
         try:
