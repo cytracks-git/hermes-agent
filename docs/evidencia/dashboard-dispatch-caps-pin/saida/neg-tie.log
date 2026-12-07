@@ -1,0 +1,1215 @@
+▶ no local venv — using Nix dev venv via HERMES_PYTHON: /usr/local/bin/python
+▶ running per-file parallel test suite via run_tests_parallel.py
+  (TZ=UTC LANG=C.UTF-8 PYTHONHASHSEED=0; clean env)
+▶ pre-compiling bytecode cache
+▶ launching test runner
+Discovered 2 test files (~13 tests) under ['tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py', 'tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py']; running with -j 1
+[ 53.8% |     7/~13 | ✓ 5 | ✗16] ✗ tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py (5✓ 16✗, 36.0s)
+
+  ╔╍ Failed: tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+  ║ INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+  ║ =========================== short test summary info ============================
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_reviewer_verdict_same_second_lifts_active_pr
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[cr-not-json]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[cr-not-object]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[cr-no-reviewer]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[cr-other-reviewer]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[cr-reviewer-is-implementer]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[commented-not-json]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[commented-other-author]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[cr-no-run]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[run-other-profile]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[run-other-outcome]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[run-ended-other-second]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[run-started-after-comment]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[run-not-claimed-from-review]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[no-commented-event]
+  ║ FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[commented-after-verdict]
+  ║ ======================== 16 failed, 5 passed in 34.95s =========================
+  ║
+  ║  Repro: python -m pytest tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py
+  ╚╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+
+[100.0% |    13/~13 | ✓11 | ✗16] ✓ tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py (6✓, 8.6s)
+
+=== Summary: 2 files, 11 tests passed, 16 failed (100% complete) in 44.6s (1 workers) ===
+  Durations cached to test_durations.json (1 files)
+
+=== Per-file subprocess time distribution ===
+  Files:   2
+  Total subprocess CPU-wall: 44.6s  (runner wall: 44.6s, parallelism: 1x)
+  P50: 35.97s  P90: 35.97s  P95: 35.97s  P99: 35.97s  Max: 35.97s
+  <1s: 0 files (0%)  <2s: 0 files (0%)
+  Top 10 slowest:
+     35.97s  tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py
+      8.65s  tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py
+
+=== Failure output ===
+
+--- tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py ---
+/usr/local/lib/python3.13/site-packages/pytest_asyncio/plugin.py:247: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.3.4, pluggy-1.7.0
+rootdir: /tmp/lab
+configfile: pyproject.toml
+plugins: timeout-2.4.0, asyncio-1.3.0, anyio-4.16.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 21 items
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py F.....FFFFFFFFFFF [ 80%]
+FFFF                                                                     [100%]
+
+=================================== FAILURES ===================================
+______________ test_reviewer_verdict_same_second_lifts_active_pr _______________
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_reviewer_verdict_same_sec0/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8e7b0830>
+
+    def test_reviewer_verdict_same_second_lifts_active_pr(kanban_home, clock) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, t = _tie_task(conn, clock, "tie")
+            _verdict(conn, tid, run_id)
+            ts = {r[0]: r[1] for r in conn.execute(
+                "SELECT kind, created_at FROM task_events WHERE task_id = ? "
+                "AND kind IN ('commented', 'changes_requested') AND created_at = ?", (tid, t))}
+            assert ts == {"commented": t, "changes_requested": t}  # empate real
+            assert kb.get_task(conn, tid).status == "ready"
+>           assert kbd.check_respawn_guard(conn, tid) is None
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8f4c5950>, 't_61cc381c')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:94: AssertionError
+------------------------------ Captured log setup ------------------------------
+WARNING  hermes_state:hermes_state_wal.py:559 kanban.db (kanban.db): linked SQLite 3.46.1 (interpreter /usr/local/bin/python) is vulnerable to the WAL-reset corruption bug (https://sqlite.org/wal.html#walresetbug) — using journal_mode=DELETE instead of enabling WAL. Upgrade to SQLite 3.51.3+ (or backports 3.50.7 / 3.44.6); Hermes-managed installs can repair the embedded runtime with `hermes update`. See `hermes doctor`. This warning fires once per process per database.
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+_______ test_missing_or_malformed_provenance_stays_guarded[cr-not-json] ________
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov0/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff9134af90>
+corrupt = <function _set_payload.<locals>.apply at 0xffff90e0fec0>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8de0ea50>, 't_ec5eb821')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+______ test_missing_or_malformed_provenance_stays_guarded[cr-not-object] _______
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov1/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8e7b0830>
+corrupt = <function _set_payload.<locals>.apply at 0xffff90e0ff60>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8de0de50>, 't_c2fb77e0')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+______ test_missing_or_malformed_provenance_stays_guarded[cr-no-reviewer] ______
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov2/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8e8fc830>
+corrupt = <function _set_payload.<locals>.apply at 0xffff90e10040>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8e239c50>, 't_7a6a1cd0')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+____ test_missing_or_malformed_provenance_stays_guarded[cr-other-reviewer] _____
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov3/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8de7f8c0>
+corrupt = <function _set_payload.<locals>.apply at 0xffff90e100e0>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8e238650>, 't_6345e484')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+_ test_missing_or_malformed_provenance_stays_guarded[cr-reviewer-is-implementer] _
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov4/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8e6b3380>
+corrupt = <function _set_payload.<locals>.apply at 0xffff90e10180>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8e239d50>, 't_a82b6625')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+____ test_missing_or_malformed_provenance_stays_guarded[commented-not-json] ____
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov5/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8e06c6e0>
+corrupt = <function _set_payload.<locals>.apply at 0xffff90e10220>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8dd74850>, 't_9c88ccda')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+__ test_missing_or_malformed_provenance_stays_guarded[commented-other-author] __
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov6/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8de1c1a0>
+corrupt = <function _set_payload.<locals>.apply at 0xffff90e102c0>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8dd75150>, 't_d509df9c')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+________ test_missing_or_malformed_provenance_stays_guarded[cr-no-run] _________
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov7/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8df81010>
+corrupt = <function _sql.<locals>.apply at 0xffff90e10360>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8df27c50>, 't_b19f30ea')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+____ test_missing_or_malformed_provenance_stays_guarded[run-other-profile] _____
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov8/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8df323c0>
+corrupt = <function _sql.<locals>.apply at 0xffff90e10400>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8e23ad50>, 't_f7ec25d1')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+____ test_missing_or_malformed_provenance_stays_guarded[run-other-outcome] _____
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov9/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8de1dfd0>
+corrupt = <function _sql.<locals>.apply at 0xffff90e104a0>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff91601150>, 't_534f4fc5')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+__ test_missing_or_malformed_provenance_stays_guarded[run-ended-other-second] __
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov10/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8e6b34d0>
+corrupt = <function _sql.<locals>.apply at 0xffff90e10540>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8e238050>, 't_8f1379da')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+_ test_missing_or_malformed_provenance_stays_guarded[run-started-after-comment] _
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov11/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8df80c20>
+corrupt = <function _sql.<locals>.apply at 0xffff90e105e0>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8df27550>, 't_dd643a53')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+_ test_missing_or_malformed_provenance_stays_guarded[run-not-claimed-from-review] _
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov12/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8e06c1a0>
+corrupt = <function _sql.<locals>.apply at 0xffff90e10680>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8dd74d50>, 't_228c22dd')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+____ test_missing_or_malformed_provenance_stays_guarded[no-commented-event] ____
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov13/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff9164d160>
+corrupt = <function _sql.<locals>.apply at 0xffff90e10720>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff91600950>, 't_72e2b61e')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+_ test_missing_or_malformed_provenance_stays_guarded[commented-after-verdict] __
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aphqvigq/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov14/.hermes')
+clock = <tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.<locals>._Clock object at 0xffff8e8fcc20>
+corrupt = <function _sql.<locals>.apply at 0xffff90e107c0>
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -> None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+>           assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+E           AssertionError: assert 'active_pr' is None
+E            +  where 'active_pr' = <function check_respawn_guard at 0xffff90e0db20>(<hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8df25c50>, 't_4a0acd80')
+E            +    where <function check_respawn_guard at 0xffff90e0db20> = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:193: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+=========================== short test summary info ============================
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_reviewer_verdict_same_second_lifts_active_pr
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[cr-not-json]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[cr-not-object]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[cr-no-reviewer]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[cr-other-reviewer]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[cr-reviewer-is-implementer]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[commented-not-json]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[commented-other-author]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[cr-no-run]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[run-other-profile]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[run-other-outcome]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[run-ended-other-second]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[run-started-after-comment]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[run-not-claimed-from-review]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[no-commented-event]
+FAILED tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py::test_missing_or_malformed_provenance_stays_guarded[commented-after-verdict]
+======================== 16 failed, 5 passed in 34.95s =========================
+
+=== 1 file with test failures (16 tests failed) ===
+  tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py  (16 tests failed)
+rc=1
+wall=95s
