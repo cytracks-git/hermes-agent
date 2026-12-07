@@ -1,0 +1,671 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="18" skipped="0" tests="21" time="5.407" timestamp="2026-12-07T20:51:35.962434+00:00" hostname="03b88e16854c"><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_reviewer_verdict_same_second_lifts_active_pr" time="1.599" /><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_implementer_comment_same_second_stays_guarded" time="0.206"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff81aaec50&gt;, 't_146ecd91')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_implementer_comment_same_0/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff819bb8c0&gt;
+
+    def test_implementer_comment_same_second_stays_guarded(kanban_home, clock) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "implementer tie")
+            _verdict(conn, tid, run_id, comment_author="dev")
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff81aaec50&gt;, 't_146ecd91')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:103: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_newer_same_second_comment_by_other_author_decides" time="0.188"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff81549b50&gt;, 't_68932c17')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_newer_same_second_comment0/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff81357cb0&gt;
+
+    def test_newer_same_second_comment_by_other_author_decides(kanban_home, clock) -&gt; None:
+        """O comentario MAIS NOVO decide, inclusive dentro do mesmo segundo."""
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "newer same second")
+            _verdict(conn, tid, run_id)
+            kb.add_comment(conn, tid, author="dev", body=f"Reopened {PR}")
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff81549b50&gt;, 't_68932c17')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:112: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_reviewer_comment_after_the_verdict_stays_guarded" time="0.161" /><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_reviewer_comment_without_changes_requested_stays_guarded" time="0.190" /><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_same_second_assign_and_reassign_stay_guarded" time="0.226"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff80eac350&gt;, 't_f971effb')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_same_second_assign_and_re0/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff841f5fd0&gt;
+
+    def test_same_second_assign_and_reassign_stay_guarded(kanban_home, clock) -&gt; None:
+        with kbc.connect() as conn:
+            clock.set(int(time.time()) - 30)
+            assigned = kb.create_task(conn, title="assign tie", assignee="dev")
+            kb.add_comment(conn, assigned, author="dev", body=f"Opened {PR}")
+            assert kb.assign_task(conn, assigned, "closer") is True
+&gt;           assert kbd.check_respawn_guard(conn, assigned) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff80eac350&gt;, 't_f971effb')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:140: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[cr-not-json]" time="0.161"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff81152050&gt;, 't_d7cd139a')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov0/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff81abc590&gt;
+corrupt = &lt;function _set_payload.&lt;locals&gt;.apply at 0xffff840ffd80&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff81152050&gt;, 't_d7cd139a')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[cr-not-object]" time="0.180"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff813e5c50&gt;, 't_2b215ac2')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov1/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff8114d2b0&gt;
+corrupt = &lt;function _set_payload.&lt;locals&gt;.apply at 0xffff840ffe20&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff813e5c50&gt;, 't_2b215ac2')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[cr-no-reviewer]" time="0.171"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff813e5450&gt;, 't_730c2ac8')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov2/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff81354440&gt;
+corrupt = &lt;function _set_payload.&lt;locals&gt;.apply at 0xffff840ffec0&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff813e5450&gt;, 't_730c2ac8')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[cr-other-reviewer]" time="0.168"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff813e5150&gt;, 't_68eac7aa')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov3/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff8464f0e0&gt;
+corrupt = &lt;function _set_payload.&lt;locals&gt;.apply at 0xffff840fff60&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff813e5150&gt;, 't_68eac7aa')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[cr-reviewer-is-implementer]" time="0.164"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff81152450&gt;, 't_ebdbbe35')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov4/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff8114ee40&gt;
+corrupt = &lt;function _set_payload.&lt;locals&gt;.apply at 0xffff84100040&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff81152450&gt;, 't_ebdbbe35')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[commented-not-json]" time="0.163"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff811f5c50&gt;, 't_637f6fb6')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov5/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff81abc590&gt;
+corrupt = &lt;function _set_payload.&lt;locals&gt;.apply at 0xffff841000e0&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff811f5c50&gt;, 't_637f6fb6')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[commented-other-author]" time="0.178"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8148b850&gt;, 't_b98cf806')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov6/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff81192660&gt;
+corrupt = &lt;function _set_payload.&lt;locals&gt;.apply at 0xffff84100180&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8148b850&gt;, 't_b98cf806')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[cr-no-run]" time="0.201"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff848bbe50&gt;, 't_bcbcb968')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov7/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff81c0c590&gt;
+corrupt = &lt;function _sql.&lt;locals&gt;.apply at 0xffff84100220&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff848bbe50&gt;, 't_bcbcb968')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[run-other-profile]" time="0.176"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff849b9d50&gt;, 't_fca1cf67')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov8/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff813974d0&gt;
+corrupt = &lt;function _sql.&lt;locals&gt;.apply at 0xffff841002c0&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff849b9d50&gt;, 't_fca1cf67')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[run-other-outcome]" time="0.166"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff813e5d50&gt;, 't_ae7c8af1')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov9/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff8464f0e0&gt;
+corrupt = &lt;function _sql.&lt;locals&gt;.apply at 0xffff84100360&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff813e5d50&gt;, 't_ae7c8af1')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[run-ended-other-second]" time="0.212"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8154b750&gt;, 't_e5fad976')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov10/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff81354440&gt;
+corrupt = &lt;function _sql.&lt;locals&gt;.apply at 0xffff84100400&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8154b750&gt;, 't_e5fad976')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[run-started-after-comment]" time="0.167"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff80e91a50&gt;, 't_e8c38c1a')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov11/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff81395550&gt;
+corrupt = &lt;function _sql.&lt;locals&gt;.apply at 0xffff841004a0&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff80e91a50&gt;, 't_e8c38c1a')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[run-not-claimed-from-review]" time="0.169"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff80e91150&gt;, 't_1cb08500')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov12/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff81abc590&gt;
+corrupt = &lt;function _sql.&lt;locals&gt;.apply at 0xffff84100540&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff80e91150&gt;, 't_1cb08500')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[no-commented-event]" time="0.160"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8148b450&gt;, 't_fd2cbac9')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov13/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff81c0c590&gt;
+corrupt = &lt;function _sql.&lt;locals&gt;.apply at 0xffff841005e0&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8148b450&gt;, 't_fd2cbac9')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase><testcase classname="tests.hermes_cli.test_kanban_active_pr_reviewer_tie" name="test_missing_or_malformed_provenance_stays_guarded[commented-after-verdict]" time="0.169"><failure message="AssertionError: assert None == 'active_pr'&#10; +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff80e91d50&gt;, 't_6dfdd628')&#10; +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard">kanban_home = PosixPath('/var/tmp/hermes-pytest/r-g98r7ee4/pytest-of-unknown/pytest-0/test_missing_or_malformed_prov14/.hermes')
+clock = &lt;tests.hermes_cli.test_kanban_active_pr_reviewer_tie.clock.&lt;locals&gt;._Clock object at 0xffff8114da90&gt;
+corrupt = &lt;function _sql.&lt;locals&gt;.apply at 0xffff84100680&gt;
+
+    @pytest.mark.parametrize("corrupt", [
+        _set_payload("changes_requested", "not json"),
+        _set_payload("changes_requested", '["reviewer"]'),
+        _set_payload("changes_requested", '{"implementer": "dev"}'),
+        _set_payload("changes_requested", '{"implementer": "dev", "reviewer": "other"}'),
+        _set_payload("changes_requested", '{"implementer": "reviewer", "reviewer": "reviewer"}'),
+        _set_payload("commented", "not json"),
+        _set_payload("commented", '{"author": "dev", "len": 1}'),
+        _sql("UPDATE task_events SET run_id = NULL WHERE task_id = :tid AND kind = 'changes_requested'"),
+        _sql("UPDATE task_runs SET profile = 'dev' WHERE id = :run"),
+        _sql("UPDATE task_runs SET outcome = 'blocked' WHERE id = :run"),
+        _sql("UPDATE task_runs SET ended_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_runs SET started_at = ended_at + 1 WHERE id = :run"),
+        _sql("UPDATE task_events SET payload = '{}' WHERE task_id = :tid AND kind = 'claimed' "
+             "AND run_id = :run"),
+        _sql("DELETE FROM task_events WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+        _sql("UPDATE task_events SET id = id + 1000 WHERE task_id = :tid AND kind = 'commented' "
+             "AND payload LIKE '%reviewer%'"),
+    ], ids=[
+        "cr-not-json", "cr-not-object", "cr-no-reviewer", "cr-other-reviewer",
+        "cr-reviewer-is-implementer", "commented-not-json", "commented-other-author",
+        "cr-no-run", "run-other-profile", "run-other-outcome", "run-ended-other-second",
+        "run-started-after-comment", "run-not-claimed-from-review", "no-commented-event",
+        "commented-after-verdict",
+    ])
+    def test_missing_or_malformed_provenance_stays_guarded(kanban_home, clock, corrupt) -&gt; None:
+        with kbc.connect() as conn:
+            tid, run_id, _ = _tie_task(conn, clock, "malformed")
+            _verdict(conn, tid, run_id)
+            assert kbd.check_respawn_guard(conn, tid) is None  # controle: libera antes
+            with kb.write_txn(conn):
+                corrupt(conn, tid, run_id)
+&gt;           assert kbd.check_respawn_guard(conn, tid) == "active_pr"
+E           AssertionError: assert None == 'active_pr'
+E            +  where None = &lt;function check_respawn_guard at 0xffff840fd940&gt;(&lt;hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff80e91d50&gt;, 't_6dfdd628')
+E            +    where &lt;function check_respawn_guard at 0xffff840fd940&gt; = kbd.check_respawn_guard
+
+tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py:196: AssertionError</failure></testcase></testsuite></testsuites>
