@@ -96,8 +96,12 @@ def _cmd_dispatch(args: argparse.Namespace) -> int:
             ],
             "rate_limited": res.rate_limited,
             "skipped_locked": res.skipped_locked,
+            "paused": res.paused,
             "memory_pressure": res.memory_pressure,
         }, ascii=True)
+        return 0
+    if res.paused:
+        print("Paused: global emergency stop is engaged (`hermes resume` lifts it); nothing reclaimed or spawned")
         return 0
     print(f"Reclaimed:    {res.reclaimed}")
     if res.reaped_terminal_workers:
