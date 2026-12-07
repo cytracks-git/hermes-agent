@@ -1757,8 +1757,9 @@ def check_respawn_guard(
     #    events — one of them guarded by a PR that was already CLOSED.
     pr_cutoff = now - _RESPAWN_GUARD_PR_WINDOW
     for c in conn.execute(
-        "SELECT body, created_at FROM task_comments "
-        "WHERE task_id = ? AND created_at >= ? ORDER BY created_at DESC",
+        # ``id DESC`` desempata comentarios do mesmo segundo: o mais novo decide.
+        "SELECT body, author, created_at FROM task_comments "
+        "WHERE task_id = ? AND created_at >= ? ORDER BY created_at DESC, id DESC",
         (task_id, pr_cutoff),
     ).fetchall():
         body = _kb._lossy_text(c["body"])
@@ -1766,13 +1767,17 @@ def check_respawn_guard(
             continue
         commented_at = int(c["created_at"] or 0)
         events = conn.execute(
-            # Strictly after: a same-second tie stays guarded (fail closed).
+            # Estritamente depois: empate no mesmo segundo nao vale como handoff
+            # aqui. A unica excecao e o veredito do proprio revisor, provado por
+            # run e eventos em ``_reviewer_verdict_tie`` logo abaixo.
             "SELECT kind, payload FROM task_events "
             "WHERE task_id = ? AND created_at > ? "
             "AND kind IN ('assigned', 'changes_requested', 'review_reopened')",
             (task_id, commented_at),
         ).fetchall()
         if any(_is_handoff_event(e["kind"], e["payload"]) for e in events):
+            return None
+        if _reviewer_verdict_tie(conn, task_id, c["author"], commented_at):
             return None
         if _requeued_since(conn, task_id, commented_at, strict=True):
             return None
@@ -1804,6 +1809,60 @@ def _requeued_since(
         (task_id, since, *kinds),
     ).fetchone()
     return row is not None
+
+
+def _reviewer_verdict_tie(
+    conn: sqlite3.Connection, task_id: str, author: Optional[str], commented_at: int,
+) -> bool:
+    """True quando o comentario com PR e o veredito do PROPRIO revisor, gravado
+    no mesmo segundo do ``changes_requested`` que devolve o card ao implementador.
+
+    ``request_changes`` grava o comentario e o veredito no mesmo segundo; a
+    comparacao estrita prendia o implementador ate a janela de 24h vencer
+    (board atlas: t_d84b34fd 199 e t_d61568d0 337 ``respawn_guarded``). Nome
+    igual nao basta: o autor do comentario precisa ser o revisor de um
+    ``changes_requested`` ligado a um run de review encerrado com esse desfecho,
+    do mesmo perfil, e o evento ``commented`` desse autor precisa estar no
+    intervalo do run (``started_at``..``ended_at``) e ter id menor que o do
+    veredito. Qualquer peca ausente ou malformada
+    mantem a guarda (fail closed).
+    """
+    author = _kb._nonblank_str(author)
+    if author is None:
+        return False
+    for ev in conn.execute(
+        "SELECT id, run_id, payload FROM task_events "
+        "WHERE task_id = ? AND kind = 'changes_requested' AND created_at = ? "
+        "AND run_id IS NOT NULL ORDER BY id DESC",
+        (task_id, commented_at),
+    ).fetchall():
+        data = _kb._json_dict(ev["payload"])
+        reviewer = _kb._nonblank_str(data.get("reviewer"))
+        implementer = _kb._nonblank_str(data.get("implementer"))
+        if reviewer is None or implementer is None or reviewer == implementer:
+            continue
+        if author != reviewer:
+            continue
+        run = conn.execute(
+            "SELECT profile, outcome, started_at, ended_at FROM task_runs "
+            "WHERE id = ? AND task_id = ?",
+            (int(ev["run_id"]), task_id),
+        ).fetchone()
+        if (run is None or run["outcome"] != "changes_requested"
+                or run["profile"] != reviewer or run["started_at"] is None
+                or not int(run["started_at"]) <= commented_at == int(run["ended_at"] or -1)):
+            continue
+        claimed = _kb._latest_event(conn, task_id, "claimed", int(ev["run_id"]))
+        if _kb._json_dict(_kb._row_get(claimed, "payload")).get("source_status") != "review":
+            continue
+        for cm in conn.execute(
+            "SELECT payload FROM task_events WHERE task_id = ? AND kind = 'commented' "
+            "AND created_at = ? AND id < ?",
+            (task_id, commented_at, int(ev["id"])),
+        ).fetchall():
+            if _kb._json_dict(cm["payload"]).get("author") == reviewer:
+                return True
+    return False
 
 
 def _is_handoff_event(kind: str, payload: Optional[str]) -> bool:
