@@ -154,16 +154,30 @@ class TestReconcileOrphanedRunning:
 
 class TestDispatchOnceReconciles:
     def test_dispatch_once_reconciles_orphans(self, conn):
+        # Tick REAL com max_spawn=0 (reconcilia sem respawnar). dry_run agora
+        # e somente leitura e NAO reconcilia — ver o teste abaixo.
+        tid = kb.create_task(conn, title="zombie", assignee="w")
+        _orphan_running(conn, tid)
+
+        result = kbd.dispatch_once(conn, spawn_fn=lambda *a, **k: (True, ""),
+                                  max_spawn=0)
+
+        assert tid in result.reconciled_orphans
+        assert conn.execute(
+            "SELECT status FROM tasks WHERE id=?", (tid,)
+        ).fetchone()["status"] == "ready"
+
+    def test_dry_run_does_not_reconcile(self, conn):
         tid = kb.create_task(conn, title="zombie", assignee="w")
         _orphan_running(conn, tid)
 
         result = kbd.dispatch_once(conn, spawn_fn=lambda *a, **k: (True, ""),
                                   dry_run=True)
 
-        assert tid in result.reconciled_orphans
+        assert result.reconciled_orphans == []
         assert conn.execute(
             "SELECT status FROM tasks WHERE id=?", (tid,)
-        ).fetchone()["status"] == "ready"
+        ).fetchone()["status"] == "running"
 
     def test_dispatch_once_reconcile_can_be_disabled(self, conn):
         """kanban.reconcile_orphans=false plumbs through as
@@ -172,7 +186,7 @@ class TestDispatchOnceReconciles:
         _orphan_running(conn, tid)
 
         result = kbd.dispatch_once(conn, spawn_fn=lambda *a, **k: (True, ""),
-                                  dry_run=True, reconcile_orphans=False)
+                                  max_spawn=0, reconcile_orphans=False)
 
         assert result.reconciled_orphans == []
         assert conn.execute(

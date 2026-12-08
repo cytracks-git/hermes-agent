@@ -190,6 +190,12 @@ class DispatchResult:
     skipped_locked: bool = False
     """True when another process held the board's dispatch lock: this tick did
     no DB writes; the lock holder is making progress on the same board."""
+    paused: bool = False
+    """True when the global emergency stop (``hermes pause``) was engaged: the
+    tick returned before the reclaim phase, so it did no DB writes, killed no
+    worker and spawned nothing. Applies to every caller of
+    :func:`dispatch_once` (gateway, ``hermes kanban dispatch``, dashboard
+    nudge, legacy daemon)."""
     memory_pressure: Optional[str] = None
     """Memory pressure that restricted this tick: ``"critical"`` (no new
     workers), ``"elevated"`` (at most one), ``None`` (no restriction).
@@ -224,6 +230,8 @@ def describe_suppression(results: Iterable[Optional["DispatchResult"]]) -> str:
             counts["rate_limited"] = counts.get("rate_limited", 0) + len(res.rate_limited)
         if res.skipped_locked:
             counts["skipped_locked"] = counts.get("skipped_locked", 0) + 1
+        if res.paused:
+            counts["paused"] = counts.get("paused", 0) + 1
         if res.memory_pressure:
             pressure = res.memory_pressure
         if res.capped:
@@ -2230,12 +2238,44 @@ def dispatch_once(
 ) -> DispatchResult:
     """Run one dispatcher tick under the board's single-writer lock.
 
-    Wraps :func:`_dispatch_once_locked` in the non-blocking :func:`_dispatch_tick_lock`
-    so two dispatchers on one ``kanban.db`` never race a write tick on WAL
-    frames. The loser returns an empty ``DispatchResult`` with
-    ``skipped_locked=True`` and writes nothing; the lock is keyed on the
-    resolved DB path so unrelated boards tick in parallel.
+    Emergency stop first: while ``hermes pause`` is engaged the tick returns
+    ``DispatchResult(paused=True)`` BEFORE taking the lock or running the
+    reclaim phase — no reclaim, promotion, claim or spawn, from any caller.
+    The tick observer hook is not fired (same as the gateway, which skips the
+    tick entirely while paused).
+
+    ``dry_run`` is a READ-ONLY preview and runs entirely outside the write
+    machinery: it does not take the board's ``.dispatch.lock`` (so it never
+    creates that file nor makes a concurrent real tick return
+    ``skipped_locked``), does not run the periodic WAL checkpoint, and does
+    not fire ``on_kanban_dispatch_tick`` (a subscriber may write; a preview
+    must not trigger it). Without the lock the preview is best-effort: a real
+    tick running at the same moment can make it stale.
+
+    A real tick wraps :func:`_dispatch_once_locked` in the non-blocking
+    :func:`_dispatch_tick_lock` so two dispatchers on one ``kanban.db`` never
+    race a write tick on WAL frames. The loser returns an empty
+    ``DispatchResult`` with ``skipped_locked=True`` and writes nothing; the
+    lock is keyed on the resolved DB path so unrelated boards tick in parallel.
     """
+    if _estop_engaged():
+        return DispatchResult(paused=True)
+    if dry_run:
+        return _dispatch_once_locked(
+            conn,
+            spawn_fn=spawn_fn,
+            ttl_seconds=ttl_seconds,
+            dry_run=True,
+            max_spawn=max_spawn,
+            max_in_progress=max_in_progress,
+            failure_limit=failure_limit,
+            stale_timeout_seconds=stale_timeout_seconds,
+            board=board,
+            default_assignee=default_assignee,
+            max_in_progress_per_profile=max_in_progress_per_profile,
+            reconcile_orphans=reconcile_orphans,
+        )
+
     def _locked_tick() -> DispatchResult:
         return _dispatch_once_locked(
             conn,
@@ -2270,6 +2310,17 @@ def dispatch_once(
     # section: a slow subscriber must never stall a sibling dispatcher's tick.
     _kb._fire_dispatch_tick_hook(result, board=board, dry_run=dry_run)
     return result
+
+
+def _estop_engaged() -> bool:
+    """True while ``hermes pause`` is engaged. Same gate and fail-open-on-import
+    policy as the gateway's ``_kanban_dispatch_allowed``; ``is_engaged`` itself
+    fails SAFE (paused) on stat errors."""
+    try:
+        from agent.estop import check_paused
+    except ImportError:
+        return False
+    return check_paused("kanban", _kb._log)
 
 
 def _call_spawn_fn(spawn_fn, task: Task, workspace: str, board: Optional[str]) -> Optional[int]:
@@ -2609,12 +2660,17 @@ def _dispatch_once_locked(
     todo -> ready, then atomically claim each spawnable ready/review row and
     call ``spawn_fn(task, workspace_path, board) -> Optional[int]``, recording
     the PID so later ticks catch crashes before the TTL. Cap semantics:
-    :func:`_tick_spawn_budget`."""
+    :func:`_tick_spawn_budget`.
+
+    ``dry_run`` is read-only: the reclaim phase (which writes the board and
+    signals workers) is skipped, and the lane loop only reports what it would
+    spawn from the CURRENT ready/review rows — no claim, event or assignment."""
     result = DispatchResult()
-    _run_reclaim_phase(
-        conn, result, stale_timeout_seconds=stale_timeout_seconds,
-        failure_limit=failure_limit, reconcile_orphans=reconcile_orphans, board=board,
-    )
+    if not dry_run:
+        _run_reclaim_phase(
+            conn, result, stale_timeout_seconds=stale_timeout_seconds,
+            failure_limit=failure_limit, reconcile_orphans=reconcile_orphans, board=board,
+        )
     may_spawn, spawn_budget = _tick_spawn_budget(
         conn, result, max_spawn=max_spawn, max_in_progress=max_in_progress, board=board,
     )

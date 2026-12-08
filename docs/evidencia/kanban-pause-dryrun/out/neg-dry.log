@@ -1,0 +1,355 @@
+▶ no local venv — using Nix dev venv via HERMES_PYTHON: /usr/local/bin/python
+▶ running per-file parallel test suite via run_tests_parallel.py
+  (TZ=UTC LANG=C.UTF-8 PYTHONHASHSEED=0; clean env)
+▶ pre-compiling bytecode cache
+▶ launching test runner
+Discovered 2 test files (~14 tests) under ['tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py', 'tests/gateway/test_kanban_reconcile_orphans.py']; running with -j 1
+[ 71.4% |    10/~14 | ✓ 9 | ✗ 1] ✗ tests/gateway/test_kanban_reconcile_orphans.py (9✓ 1✗, 4.7s)
+
+  ╔╍ Failed: tests/gateway/test_kanban_reconcile_orphans.py ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+  ║ configfile: pyproject.toml
+  ║ plugins: timeout-2.4.0, asyncio-1.3.0, anyio-4.16.0
+  ║ asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+  ║ collected 10 items
+  ║ 
+  ║ tests/gateway/test_kanban_reconcile_orphans.py ........F.                [100%]
+  ║ 
+  ║ =================================== FAILURES ===================================
+  ║ __________ TestDispatchOnceReconciles.test_dry_run_does_not_reconcile __________
+  ║ 
+  ║ self = <tests.gateway.test_kanban_reconcile_orphans.TestDispatchOnceReconciles object at 0xffff8f668a50>
+  ║ conn = <hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8d87a850>
+  ║ 
+  ║     def test_dry_run_does_not_reconcile(self, conn):
+  ║         tid = kb.create_task(conn, title="zombie", assignee="w")
+  ║         _orphan_running(conn, tid)
+  ║     
+  ║         result = kbd.dispatch_once(conn, spawn_fn=lambda *a, **k: (True, ""),
+  ║                                   dry_run=True)
+  ║     
+  ║ >       assert result.reconciled_orphans == []
+  ║ E       AssertionError: assert ['t_f0948104'] == []
+  ║ E         
+  ║ E         Left contains one more item: 't_f0948104'
+  ║ E         Use -v to get more diff
+  ║ 
+  ║ tests/gateway/test_kanban_reconcile_orphans.py:177: AssertionError
+  ║ =========================== short test summary info ============================
+  ║ FAILED tests/gateway/test_kanban_reconcile_orphans.py::TestDispatchOnceReconciles::test_dry_run_does_not_reconcile
+  ║ ========================= 1 failed, 9 passed in 3.96s ==========================
+  ║
+  ║  Repro: python -m pytest tests/gateway/test_kanban_reconcile_orphans.py
+  ╚╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+
+[100.0% |    14/~14 | ✓14 | ✗ 4] ✗ tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py (5✓ 3✗, 5.9s)
+
+  ╔╍ Failed: tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+  ║ INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+  ║ INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+  ║ =========================== short test summary info ============================
+  ║ FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_leaves_board_unchanged_and_still_reports[cli]
+  ║ FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_leaves_board_unchanged_and_still_reports[dashboard]
+  ║ FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_leaves_board_unchanged_and_still_reports[core]
+  ║ ========================= 3 failed, 5 passed in 4.70s ==========================
+  ║
+  ║  Repro: python -m pytest tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py
+  ╚╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+
+
+=== Summary: 2 files, 14 tests passed, 4 failed (100% complete) in 10.6s (1 workers) ===
+
+=== Per-file subprocess time distribution ===
+  Files:   2
+  Total subprocess CPU-wall: 10.6s  (runner wall: 10.6s, parallelism: 1x)
+  P50: 5.85s  P90: 5.85s  P95: 5.85s  P99: 5.85s  Max: 5.85s
+  <1s: 0 files (0%)  <2s: 0 files (0%)
+  Top 10 slowest:
+      5.85s  tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py
+      4.70s  tests/gateway/test_kanban_reconcile_orphans.py
+
+=== Failure output ===
+
+--- tests/gateway/test_kanban_reconcile_orphans.py ---
+/usr/local/lib/python3.13/site-packages/pytest_asyncio/plugin.py:247: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.3.4, pluggy-1.7.0
+rootdir: /tmp/lab
+configfile: pyproject.toml
+plugins: timeout-2.4.0, asyncio-1.3.0, anyio-4.16.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 10 items
+
+tests/gateway/test_kanban_reconcile_orphans.py ........F.                [100%]
+
+=================================== FAILURES ===================================
+__________ TestDispatchOnceReconciles.test_dry_run_does_not_reconcile __________
+
+self = <tests.gateway.test_kanban_reconcile_orphans.TestDispatchOnceReconciles object at 0xffff8f668a50>
+conn = <hermes_cli.sqlite_safe_read.TrackedConnection object at 0xffff8d87a850>
+
+    def test_dry_run_does_not_reconcile(self, conn):
+        tid = kb.create_task(conn, title="zombie", assignee="w")
+        _orphan_running(conn, tid)
+    
+        result = kbd.dispatch_once(conn, spawn_fn=lambda *a, **k: (True, ""),
+                                  dry_run=True)
+    
+>       assert result.reconciled_orphans == []
+E       AssertionError: assert ['t_f0948104'] == []
+E         
+E         Left contains one more item: 't_f0948104'
+E         Use -v to get more diff
+
+tests/gateway/test_kanban_reconcile_orphans.py:177: AssertionError
+=========================== short test summary info ============================
+FAILED tests/gateway/test_kanban_reconcile_orphans.py::TestDispatchOnceReconciles::test_dry_run_does_not_reconcile
+========================= 1 failed, 9 passed in 3.96s ==========================
+
+--- tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py ---
+/usr/local/lib/python3.13/site-packages/pytest_asyncio/plugin.py:247: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.3.4, pluggy-1.7.0
+rootdir: /tmp/lab
+configfile: pyproject.toml
+plugins: timeout-2.4.0, asyncio-1.3.0, anyio-4.16.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 8 items
+
+tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py ....FFF.           [100%]
+
+=================================== FAILURES ===================================
+__________ test_dry_run_leaves_board_unchanged_and_still_reports[cli] __________
+
+caller = 'cli'
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-o7uq1sty/pytest-of-unknown/pytest-0/test_dry_run_leaves_board_unch0/.hermes')
+spawns = [], all_assignees_spawnable = None
+capsys = <_pytest.capture.CaptureFixture object at 0xffffa9147a80>
+
+    @pytest.mark.parametrize("caller", ["cli", "dashboard", "core"])
+    def test_dry_run_leaves_board_unchanged_and_still_reports(caller, kanban_home, spawns,
+                                                              all_assignees_spawnable, capsys):
+        with kbc.connect() as conn:
+            ids = _seed(conn)
+        before = _digest()
+    
+        if caller == "cli":
+            out = _run_cli(True, capsys)
+            spawned = [s["task_id"] for s in out["spawned"]]
+            reclaimed = out["reclaimed"]
+        elif caller == "dashboard":
+            out = _dashboard_api().dispatch(dry_run=True, max_n=None, board=None)
+            spawned = [s[0] for s in out["spawned"]]
+            reclaimed = out["reclaimed"]
+        else:
+            with kbc.connect() as conn:
+                res = kbd.dispatch_once(conn, dry_run=True)
+            spawned = [s[0] for s in res.spawned]
+            reclaimed = res.reclaimed
+    
+>       assert _digest() == before, "dry_run nao pode escrever no board"
+E       AssertionError: dry_run nao pode escrever no board
+E       assert '585d67e15645...f3bc4a9fcf097' == '09708ee05a78...178ed175c3a81'
+E         
+E         - 09708ee05a78ba34f3da80de2bacc84836d2f5c9dbd43472386178ed175c3a81
+E         + 585d67e156457b8632683a482848d208f590e810e17c3dcf919f3bc4a9fcf097
+
+tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py:205: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+_______ test_dry_run_leaves_board_unchanged_and_still_reports[dashboard] _______
+
+caller = 'dashboard'
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-o7uq1sty/pytest-of-unknown/pytest-0/test_dry_run_leaves_board_unch1/.hermes')
+spawns = [], all_assignees_spawnable = None
+capsys = <_pytest.capture.CaptureFixture object at 0xffffa804e210>
+
+    @pytest.mark.parametrize("caller", ["cli", "dashboard", "core"])
+    def test_dry_run_leaves_board_unchanged_and_still_reports(caller, kanban_home, spawns,
+                                                              all_assignees_spawnable, capsys):
+        with kbc.connect() as conn:
+            ids = _seed(conn)
+        before = _digest()
+    
+        if caller == "cli":
+            out = _run_cli(True, capsys)
+            spawned = [s["task_id"] for s in out["spawned"]]
+            reclaimed = out["reclaimed"]
+        elif caller == "dashboard":
+            out = _dashboard_api().dispatch(dry_run=True, max_n=None, board=None)
+            spawned = [s[0] for s in out["spawned"]]
+            reclaimed = out["reclaimed"]
+        else:
+            with kbc.connect() as conn:
+                res = kbd.dispatch_once(conn, dry_run=True)
+            spawned = [s[0] for s in res.spawned]
+            reclaimed = res.reclaimed
+    
+>       assert _digest() == before, "dry_run nao pode escrever no board"
+E       AssertionError: dry_run nao pode escrever no board
+E       assert '2d1c9aa1c284...45f19a409bdab' == '363db828cbd1...a5ea066d2117c'
+E         
+E         - 363db828cbd1cdffede2f6630df5e3678896cdc98e116414c83a5ea066d2117c
+E         + 2d1c9aa1c2847bcd690888dadb1b87c6d049881b3abe959c6b345f19a409bdab
+
+tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py:205: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+_________ test_dry_run_leaves_board_unchanged_and_still_reports[core] __________
+
+caller = 'core'
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-o7uq1sty/pytest-of-unknown/pytest-0/test_dry_run_leaves_board_unch2/.hermes')
+spawns = [], all_assignees_spawnable = None
+capsys = <_pytest.capture.CaptureFixture object at 0xffffa8071bf0>
+
+    @pytest.mark.parametrize("caller", ["cli", "dashboard", "core"])
+    def test_dry_run_leaves_board_unchanged_and_still_reports(caller, kanban_home, spawns,
+                                                              all_assignees_spawnable, capsys):
+        with kbc.connect() as conn:
+            ids = _seed(conn)
+        before = _digest()
+    
+        if caller == "cli":
+            out = _run_cli(True, capsys)
+            spawned = [s["task_id"] for s in out["spawned"]]
+            reclaimed = out["reclaimed"]
+        elif caller == "dashboard":
+            out = _dashboard_api().dispatch(dry_run=True, max_n=None, board=None)
+            spawned = [s[0] for s in out["spawned"]]
+            reclaimed = out["reclaimed"]
+        else:
+            with kbc.connect() as conn:
+                res = kbd.dispatch_once(conn, dry_run=True)
+            spawned = [s[0] for s in res.spawned]
+            reclaimed = res.reclaimed
+    
+>       assert _digest() == before, "dry_run nao pode escrever no board"
+E       AssertionError: dry_run nao pode escrever no board
+E       assert '019d16e2bc3e...135f17e332dfa' == '963ef93f62e2...137da3f2d1856'
+E         
+E         - 963ef93f62e2edb684829d1af36c4bb01ea281706dccf10fa94137da3f2d1856
+E         + 019d16e2bc3efc340142a247278ae72975e2da33ac0cf66bc1d135f17e332dfa
+
+tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py:205: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+=========================== short test summary info ============================
+FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_leaves_board_unchanged_and_still_reports[cli]
+FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_leaves_board_unchanged_and_still_reports[dashboard]
+FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_leaves_board_unchanged_and_still_reports[core]
+========================= 3 failed, 5 passed in 4.70s ==========================
+
+=== 2 files with test failures (4 tests failed) ===
+  tests/gateway/test_kanban_reconcile_orphans.py  (1 test failed)
+  tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py  (3 tests failed)
+rc=1
+wall=25s
