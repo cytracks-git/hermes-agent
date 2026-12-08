@@ -1,0 +1,40 @@
+{
+ "casos": {
+  "t_245024bc": {
+   "eventos_removidos": 2,
+   "mutado": "active_pr",
+   "original": "active_pr"
+  },
+  "t_269d1f67": {
+   "eventos_removidos": 1,
+   "mutado": "active_pr",
+   "original": "active_pr"
+  },
+  "t_482df3f3": {
+   "eventos_removidos": 1,
+   "mutado": "active_pr",
+   "original": "active_pr"
+  },
+  "t_6840f2a9": {
+   "eventos_removidos": 1,
+   "mutado": "active_pr",
+   "original": "active_pr"
+  },
+  "t_d268f6cd": {
+   "eventos_removidos": 1,
+   "mutado": "active_pr",
+   "original": "active_pr"
+  },
+  "t_d61568d0": {
+   "eventos_removidos": 1,
+   "mutado": "active_pr",
+   "original": "active_pr"
+  },
+  "t_d84b34fd": {
+   "eventos_removidos": 1,
+   "mutado": "active_pr",
+   "original": "active_pr"
+  }
+ },
+ "code_sha": "1b2d0177ac238b39a0e1a588bf20815ebc864b91"
+}

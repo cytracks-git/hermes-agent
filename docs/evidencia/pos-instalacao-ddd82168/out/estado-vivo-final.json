@@ -1,0 +1,87 @@
+{
+ "utc": "2026-12-08T02:28:25.679730Z",
+ "runtime_head": {
+  "rc": 0,
+  "out": "ddd82168a3bc406b7bcd92d07a8ded6db37f81fc",
+  "err": ""
+ },
+ "runtime_status": {
+  "rc": 0,
+  "out": "",
+  "err": ""
+ },
+ "procs": {
+  "84775": {
+   "alive": true,
+   "ps": "84775     1 Mon Dec  7 23:01:37 2026     /Users/farantes/.hermes/hermes-agent/venv/bin/python -m hermes_cli.stderr_timestamp --error-log /Users/farantes/.hermes/logs/gateway.error.log -- /Users/farantes/.hermes/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --external-supervisor"
+  },
+  "84777": {
+   "alive": true,
+   "ps": "84777 84775 Mon Dec  7 23:01:37 2026     /Users/farantes/.hermes/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --external-supervisor"
+  },
+  "2340": {
+   "alive": true,
+   "ps": "2340  1801 Sat Dec  5 14:28:56 2026     /Users/farantes/.hermes/hermes-agent/venv/bin/python -m hermes_cli.main --profile default serve --host 127.0.0.1 --port 0"
+  },
+  "2862": {
+   "alive": true,
+   "ps": "2862  2340 Sat Dec  5 14:29:11 2026     /Users/farantes/.hermes/hermes-agent/venv/bin/python /Users/farantes/.hermes/hermes-agent/tools/mcp_death_supervisor.py --parent-pgid 1801"
+  },
+  "64439": {
+   "alive": true,
+   "ps": "64439     1 Mon Dec  7 22:32:13 2026     /bin/bash /Users/farantes/.hermes/scripts/atlas-ci-launcher.sh"
+  }
+ },
+ "estop": false,
+ "workers_cli": [],
+ "boards": {
+  "~/.hermes/kanban.db": {
+   "runs_abertos": 0,
+   "running": 0,
+   "status": {
+    "archived": 1,
+    "done": 5
+   },
+   "task_events": 2174,
+   "respawn_guarded": 1889,
+   "respawn_guarded_active_pr": 0,
+   "ultimo_respawn_guarded": 1789955605
+  },
+  "~/.hermes/kanban/boards/atlas-ledger/kanban.db": {
+   "runs_abertos": 0,
+   "running": 0,
+   "status": {},
+   "task_events": 0,
+   "respawn_guarded": 0,
+   "respawn_guarded_active_pr": 0,
+   "ultimo_respawn_guarded": null
+  },
+  "~/.hermes/kanban/boards/atlas/kanban.db": {
+   "runs_abertos": 0,
+   "running": 0,
+   "status": {
+    "archived": 425,
+    "blocked": 2,
+    "done": 3627,
+    "triage": 3
+   },
+   "task_events": 208266,
+   "respawn_guarded": 22891,
+   "respawn_guarded_active_pr": 8468,
+   "ultimo_respawn_guarded": 1796673844
+  },
+  "~/.hermes/kanban/boards/ui-proof-missing-c7bee8cc/kanban.db": {
+   "runs_abertos": 0,
+   "running": 0,
+   "status": {},
+   "task_events": 0,
+   "respawn_guarded": 0,
+   "respawn_guarded_active_pr": 0,
+   "ultimo_respawn_guarded": null
+  }
+ },
+ "gateway_state": {
+  "pid": 84777,
+  "code_sha": "ddd82168a3bc406b7bcd92d07a8ded6db37f81fc"
+ }
+}
