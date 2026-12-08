@@ -3,8 +3,8 @@
   (TZ=UTC LANG=C.UTF-8 PYTHONHASHSEED=0; clean env)
 ▶ pre-compiling bytecode cache
 ▶ launching test runner
-Discovered 2 test files (~11 tests) under ['tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py', 'tests/hermes_cli/test_kanban_dispatch_tick_hook.py']; running with -j 1
-[ 63.6% |     7/~11 | ✓ 9 | ✗ 2] ✗ tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py (9✓ 2✗, 15.4s)
+Discovered 2 test files (~12 tests) under ['tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py', 'tests/hermes_cli/test_kanban_dispatch_tick_hook.py']; running with -j 1
+[ 66.7% |     8/~12 | ✓10 | ✗ 2] ✗ tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py (10✓ 2✗, 5.8s)
 
   ╔╍ Failed: tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
   ║ INFO     hermes_cli.plugins:plugins.py:383 Plugin 'browser-firecrawl' registered browser provider: firecrawl
@@ -36,24 +36,24 @@ Discovered 2 test files (~11 tests) under ['tests/hermes_cli/test_kanban_dispatc
   ║ =========================== short test summary info ============================
   ║ FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_takes_no_lock_runs_no_checkpoint_fires_no_hook
   ║ FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_does_not_block_a_concurrent_real_tick
-  ║ ========================= 2 failed, 9 passed in 14.91s =========================
+  ║ ========================= 2 failed, 10 passed in 5.36s =========================
   ║
   ║  Repro: python -m pytest tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py
   ╚╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
 
-[100.0% |    11/~11 | ✓13 | ✗ 2] ✓ tests/hermes_cli/test_kanban_dispatch_tick_hook.py (4✓, 6.6s)
+[100.0% |    12/~12 | ✓14 | ✗ 2] ✓ tests/hermes_cli/test_kanban_dispatch_tick_hook.py (4✓, 1.7s)
 
-=== Summary: 2 files, 13 tests passed, 2 failed (100% complete) in 22.1s (1 workers) ===
+=== Summary: 2 files, 14 tests passed, 2 failed (100% complete) in 7.5s (1 workers) ===
   Durations cached to test_durations.json (1 files)
 
 === Per-file subprocess time distribution ===
   Files:   2
-  Total subprocess CPU-wall: 22.1s  (runner wall: 22.1s, parallelism: 1x)
-  P50: 15.44s  P90: 15.44s  P95: 15.44s  P99: 15.44s  Max: 15.44s
-  <1s: 0 files (0%)  <2s: 0 files (0%)
+  Total subprocess CPU-wall: 7.5s  (runner wall: 7.5s, parallelism: 1x)
+  P50: 5.79s  P90: 5.79s  P95: 5.79s  P99: 5.79s  Max: 5.79s
+  <1s: 0 files (0%)  <2s: 1 files (50%)
   Top 10 slowest:
-     15.44s  tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py
-      6.61s  tests/hermes_cli/test_kanban_dispatch_tick_hook.py
+      5.79s  tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py
+      1.74s  tests/hermes_cli/test_kanban_dispatch_tick_hook.py
 
 === Failure output ===
 
@@ -68,16 +68,16 @@ rootdir: /tmp/lab
 configfile: pyproject.toml
 plugins: timeout-2.4.0, asyncio-1.3.0, anyio-4.16.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 11 items
+collected 12 items
 
-tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py .........FF        [100%]
+tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py ..........FF       [100%]
 
 =================================== FAILURES ===================================
 _________ test_dry_run_takes_no_lock_runs_no_checkpoint_fires_no_hook __________
 
-kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aau3rw2y/pytest-of-unknown/pytest-0/test_dry_run_takes_no_lock_run0/.hermes')
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-wy312yqq/pytest-of-unknown/pytest-0/test_dry_run_takes_no_lock_run0/.hermes')
 spawns = [], all_assignees_spawnable = None
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8ecdd710>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb6321550>
 
     def test_dry_run_takes_no_lock_runs_no_checkpoint_fires_no_hook(
             kanban_home, spawns, all_assignees_spawnable, monkeypatch):
@@ -111,9 +111,9 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8ecdd710>
 E           AssertionError: dry_run nao pode criar o .dispatch.lock
 E           assert not True
 E            +  where True = exists()
-E            +    where exists = PosixPath('/var/tmp/hermes-pytest/r-aau3rw2y/pytest-of-unknown/pytest-0/test_dry_run_takes_no_lock_run0/.hermes/kanban.db.dispatch.lock').exists
+E            +    where exists = PosixPath('/var/tmp/hermes-pytest/r-wy312yqq/pytest-of-unknown/pytest-0/test_dry_run_takes_no_lock_run0/.hermes/kanban.db.dispatch.lock').exists
 
-tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py:289: AssertionError
+tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py:308: AssertionError
 ------------------------------ Captured log call -------------------------------
 INFO     hermes_cli.plugins:plugins.py:383 Plugin 'browser-browser-use' registered browser provider: browser-use
 INFO     hermes_cli.plugins:plugins.py:383 Plugin 'browser-browserbase' registered browser provider: browserbase
@@ -145,9 +145,9 @@ INFO     hermes_cli.plugins:plugins.py:383 Plugin 'web-xai' registered web provi
 INFO     hermes_cli.plugins:plugins.py:1346 Plugin discovery complete: 59 found, 53 enabled
 ______________ test_dry_run_does_not_block_a_concurrent_real_tick ______________
 
-kanban_home = PosixPath('/var/tmp/hermes-pytest/r-aau3rw2y/pytest-of-unknown/pytest-0/test_dry_run_does_not_block_a_0/.hermes')
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-wy312yqq/pytest-of-unknown/pytest-0/test_dry_run_does_not_block_a_0/.hermes')
 spawns = [], all_assignees_spawnable = None
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8de826d0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb5f4b6c0>
 
     def test_dry_run_does_not_block_a_concurrent_real_tick(kanban_home, spawns,
                                                           all_assignees_spawnable, monkeypatch):
@@ -174,7 +174,7 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8de826d0>
 E       assert ([DispatchResult(reclaimed=0, promoted=0, reconciled_orphans=[], released_parked_claims=[], reaped_terminal_workers=[],...ed=[], rate_limited=[], delivery_invalidated=[], skipped_locked=True, paused=False, memory_pressure=None, capped=None)] and True is False)
 E        +  where True = DispatchResult(reclaimed=0, promoted=0, reconciled_orphans=[], released_parked_claims=[], reaped_terminal_workers=[], ...ded=[], rate_limited=[], delivery_invalidated=[], skipped_locked=True, paused=False, memory_pressure=None, capped=None).skipped_locked
 
-tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py:336: AssertionError
+tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py:355: AssertionError
 ------------------------------ Captured log call -------------------------------
 INFO     hermes_cli.plugins:plugins.py:383 Plugin 'browser-browser-use' registered browser provider: browser-use
 INFO     hermes_cli.plugins:plugins.py:383 Plugin 'browser-browserbase' registered browser provider: browserbase
@@ -207,9 +207,9 @@ INFO     hermes_cli.plugins:plugins.py:1346 Plugin discovery complete: 59 found,
 =========================== short test summary info ============================
 FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_takes_no_lock_runs_no_checkpoint_fires_no_hook
 FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_does_not_block_a_concurrent_real_tick
-========================= 2 failed, 9 passed in 14.91s =========================
+========================= 2 failed, 10 passed in 5.36s =========================
 
 === 1 file with test failures (2 tests failed) ===
   tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py  (2 tests failed)
 rc=1
-wall=36s
+wall=18s

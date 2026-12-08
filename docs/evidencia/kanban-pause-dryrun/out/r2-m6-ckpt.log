@@ -3,8 +3,8 @@
   (TZ=UTC LANG=C.UTF-8 PYTHONHASHSEED=0; clean env)
 ▶ pre-compiling bytecode cache
 ▶ launching test runner
-Discovered 1 test files (~7 tests) under ['tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py']; running with -j 1
-[100.0% |     7/~7 | ✓10 | ✗ 1] ✗ tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py (10✓ 1✗, 5.8s)
+Discovered 1 test files (~8 tests) under ['tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py']; running with -j 1
+[100.0% |     8/~8 | ✓11 | ✗ 1] ✗ tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py (11✓ 1✗, 5.4s)
 
   ╔╍ Failed: tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
   ║             checkpoints.append(str(db_path))
@@ -30,27 +30,27 @@ Discovered 1 test files (~7 tests) under ['tests/hermes_cli/test_kanban_dispatch
   ║ >           assert checkpoints == [] and ticks == []
   ║ E           AssertionError: assert (['/var/tmp/he...es/kanban.db'] == []
   ║ E             
-  ║ E             Left contains one more item: '/var/tmp/hermes-pytest/r-pkclhmuu/pytest-of-unknown/pytest-0/test_dry_run_takes_no_lock_run0/.hermes/kanban.db'
+  ║ E             Left contains one more item: '/var/tmp/hermes-pytest/r-zvhmkoxj/pytest-of-unknown/pytest-0/test_dry_run_takes_no_lock_run0/.hermes/kanban.db'
   ║ E             Use -v to get more diff)
   ║ 
-  ║ tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py:290: AssertionError
+  ║ tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py:309: AssertionError
   ║ =========================== short test summary info ============================
   ║ FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_takes_no_lock_runs_no_checkpoint_fires_no_hook
-  ║ ========================= 1 failed, 10 passed in 5.30s =========================
+  ║ ========================= 1 failed, 11 passed in 4.94s =========================
   ║
   ║  Repro: python -m pytest tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py
   ╚╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
 
 
-=== Summary: 1 files, 10 tests passed, 1 failed (100% complete) in 5.8s (1 workers) ===
+=== Summary: 1 files, 11 tests passed, 1 failed (100% complete) in 5.4s (1 workers) ===
 
 === Per-file subprocess time distribution ===
   Files:   1
-  Total subprocess CPU-wall: 5.8s  (runner wall: 5.8s, parallelism: 1x)
-  P50: 5.79s  P90: 5.79s  P95: 5.79s  P99: 5.79s  Max: 5.79s
+  Total subprocess CPU-wall: 5.4s  (runner wall: 5.4s, parallelism: 1x)
+  P50: 5.38s  P90: 5.38s  P95: 5.38s  P99: 5.38s  Max: 5.38s
   <1s: 0 files (0%)  <2s: 0 files (0%)
   Top 10 slowest:
-      5.79s  tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py
+      5.38s  tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py
 
 === Failure output ===
 
@@ -65,16 +65,16 @@ rootdir: /tmp/lab
 configfile: pyproject.toml
 plugins: timeout-2.4.0, asyncio-1.3.0, anyio-4.16.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 11 items
+collected 12 items
 
-tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py .........F.        [100%]
+tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py ..........F.       [100%]
 
 =================================== FAILURES ===================================
 _________ test_dry_run_takes_no_lock_runs_no_checkpoint_fires_no_hook __________
 
-kanban_home = PosixPath('/var/tmp/hermes-pytest/r-pkclhmuu/pytest-of-unknown/pytest-0/test_dry_run_takes_no_lock_run0/.hermes')
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-zvhmkoxj/pytest-of-unknown/pytest-0/test_dry_run_takes_no_lock_run0/.hermes')
 spawns = [], all_assignees_spawnable = None
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9aebf150>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff80ba1390>
 
     def test_dry_run_takes_no_lock_runs_no_checkpoint_fires_no_hook(
             kanban_home, spawns, all_assignees_spawnable, monkeypatch):
@@ -108,15 +108,15 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9aebf150>
 >           assert checkpoints == [] and ticks == []
 E           AssertionError: assert (['/var/tmp/he...es/kanban.db'] == []
 E             
-E             Left contains one more item: '/var/tmp/hermes-pytest/r-pkclhmuu/pytest-of-unknown/pytest-0/test_dry_run_takes_no_lock_run0/.hermes/kanban.db'
+E             Left contains one more item: '/var/tmp/hermes-pytest/r-zvhmkoxj/pytest-of-unknown/pytest-0/test_dry_run_takes_no_lock_run0/.hermes/kanban.db'
 E             Use -v to get more diff)
 
-tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py:290: AssertionError
+tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py:309: AssertionError
 =========================== short test summary info ============================
 FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_takes_no_lock_runs_no_checkpoint_fires_no_hook
-========================= 1 failed, 10 passed in 5.30s =========================
+========================= 1 failed, 11 passed in 4.94s =========================
 
 === 1 file with test failures (1 test failed) ===
   tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py  (1 test failed)
 rc=1
-wall=17s
+wall=13s

@@ -73,14 +73,16 @@ independente obrigatoria no novo head.
 
 ### Prova (Docker `--network none`, nao-root, imagem `sha256:d272b01661be`, `run_tests.sh -j 1 --file-retries 0`)
 `bash docs/evidencia/kanban-pause-dryrun/prova-r2.sh REPO OUT CAND` — recorte focado, sem suite ampla.
-| variante | mutacao | resultado (`out/r2-*.log`) |
+CAND = `e9c4c28d` (blobs em `out/r2-hashes.txt`; o commit seguinte so acrescenta `out/`).
+| variante | mutacao | resultado medido (`out/r2-*.log`) |
 |---|---|---|
-| r2-cand | nenhuma (6 arquivos focados) | ver `out/r2-cand.log` (positivo: 0 failed) |
-| r2-m2-guard | dry_run volta a gravar `respawn_guarded` (M2 do revisor) | falha — teste do guard acusa |
-| r2-m4-lock | dry_run volta ao caminho travado (lock+ckpt+hook) | falha — lock/ckpt/hook + tick concorrente |
-| r2-m5-hook | dry_run dispara so o hook | falha |
-| r2-m6-ckpt | dry_run roda so o checkpoint | falha |
-| r2-m7-lockf | dry_run toma so o `.dispatch.lock` | falha |
+| r2-cand | nenhuma (6 arquivos focados) | 38 passed, 0 failed (rc=0) |
+| r2-m2-guard | dry_run volta a gravar `respawn_guarded` (M2 do revisor) | 1 failed: `test_dry_run_reports_active_guard_without_writing_event` |
+| r2-m4-lock | dry_run volta ao caminho travado (lock+ckpt+hook) | 2 failed: `..._takes_no_lock_...`, `..._does_not_block_a_concurrent_real_tick` |
+| r2-m5-hook | dry_run dispara so o hook | 1 failed: `..._takes_no_lock_runs_no_checkpoint_fires_no_hook` |
+| r2-m6-ckpt | dry_run roda so o checkpoint | 1 failed: idem |
+| r2-m7-lockf | dry_run toma so o `.dispatch.lock` | 1 failed: idem |
+| r2-m8-texto | CLI deixa de avisar que a previa e so leitura | 1 failed: `test_dry_run_text_output_says_preview_is_read_only` |
 
 Sonda por chamador do revisor (`sonda-revisor.py`, copia sem alteracao; `sonda-r2.sh`):
 `out/r2-probe.jsonl`. dry_run sem pausa (core/CLI/dashboard): `files_changed=[]` (antes do R2:
