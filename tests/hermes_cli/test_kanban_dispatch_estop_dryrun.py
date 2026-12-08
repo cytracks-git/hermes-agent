@@ -179,6 +179,25 @@ def test_pause_also_blocks_dry_run_and_names_the_hold(kanban_home, spawns,
     assert kbd.describe_suppression([kbd.DispatchResult(paused=True)]) == "paused=1"
 
 
+def test_dry_run_text_output_says_preview_is_read_only(kanban_home, spawns,
+                                                       all_assignees_spawnable, capsys):
+    """Previa honesta: a saida de texto diz que reclaim/promocao nao foram
+    avaliados, para o operador nao ler ``Reclaimed: 0`` como medicao."""
+    from hermes_cli import kanban_ops
+    with kbc.connect() as conn:
+        _seed(conn)
+    args = _cli_args(True)
+    args.json = False
+    assert kanban_ops._cmd_dispatch(args) == 0
+    text = capsys.readouterr().out
+    assert "Dry run (read-only): reclaim/promotion not evaluated" in text
+    assert "(dry)" in text
+    args = _cli_args(False)
+    args.json = False
+    assert kanban_ops._cmd_dispatch(args) == 0
+    assert "Dry run" not in capsys.readouterr().out
+
+
 # ── R-B: dry_run nao altera o board ─────────────────────────────────────────
 
 @pytest.mark.parametrize("caller", ["cli", "dashboard", "core"])

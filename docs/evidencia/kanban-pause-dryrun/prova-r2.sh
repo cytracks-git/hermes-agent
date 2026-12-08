@@ -12,6 +12,7 @@
 #   r2-m5-hook   dry_run dispara so o hook de tick                  -> DEVE falhar
 #   r2-m6-ckpt   dry_run roda so o WAL checkpoint                   -> DEVE falhar
 #   r2-m7-lockf  dry_run toma so o .dispatch.lock                   -> DEVE falhar
+#   r2-m8-texto  CLI deixa de avisar que a previa e so leitura      -> DEVE falhar
 set -u
 REPO=$(cd "$1" && pwd); EVIDENCIA=$2; CAND=$3
 IMAGEM=${4:-sha256:d272b01661be}
@@ -37,8 +38,8 @@ roda() {
   printf 'rc=%s\nwall=%ss\n' "$rc" "$((SECONDS - inicio))" >> "$EVIDENCIA/$nome.log"
   echo "$nome rc=$rc wall=$((SECONDS - inicio))s $(grep -E '[0-9]+ (passed|failed)' "$EVIDENCIA/$nome.log" | tail -1)"
 }
-muta() {  # muta LAB DE PARA: troca exata; aborta se nao casou 1x
-  python3 - "$1/$ALVO" "$2" "$3" <<'PY'
+muta() {  # muta LAB DE PARA [ARQUIVO]: troca exata; aborta se nao casou 1x
+  python3 - "$1/${4:-$ALVO}" "$2" "$3" <<'PY'
 import sys
 p, de, para = sys.argv[1:]
 s = open(p, encoding="utf-8").read()
@@ -85,3 +86,8 @@ lab=$(monta r2-m7-lockf "$CAND"); muta "$lab" "$GATE" "    if dry_run:
             pass
         return _dispatch_once_locked("
 roda r2-m7-lockf "$lab" "$NOVO"
+
+lab=$(monta r2-m8-texto "$CAND"); muta "$lab" "    if args.dry_run:
+        print(\"Dry run (read-only)" "    if False:
+        print(\"Dry run (read-only)" hermes_cli/kanban_ops.py
+roda r2-m8-texto "$lab" "$NOVO"

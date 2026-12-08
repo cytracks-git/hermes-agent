@@ -1,0 +1,30 @@
+▶ no local venv — using Nix dev venv via HERMES_PYTHON: /usr/local/bin/python
+▶ running per-file parallel test suite via run_tests_parallel.py
+  (TZ=UTC LANG=C.UTF-8 PYTHONHASHSEED=0; clean env)
+▶ pre-compiling bytecode cache
+▶ launching test runner
+Discovered 6 test files (~33 tests) under ['tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py', 'tests/hermes_cli/test_kanban_dispatch_tick_hook.py', 'tests/gateway/test_kanban_reconcile_orphans.py', 'tests/hermes_cli/test_kanban_terminal_worker_reaper.py', 'tests/hermes_cli/test_kanban_cli_dispatch_passthrough.py', 'tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py']; running with -j 1
+[ 30.3% |    10/~33 | ✓10 | ✗ 0] ✓ tests/gateway/test_kanban_reconcile_orphans.py (10✓, 3.4s)
+[ 36.4% |    12/~33 | ✓12 | ✗ 0] ✓ tests/hermes_cli/test_kanban_cli_dispatch_passthrough.py (2✓, 1.0s)
+[ 54.5% |    18/~33 | ✓18 | ✗ 0] ✓ tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py (6✓, 2.0s)
+[ 75.8% |    25/~33 | ✓29 | ✗ 0] ✓ tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py (11✓, 2.6s)
+[ 87.9% |    29/~33 | ✓33 | ✗ 0] ✓ tests/hermes_cli/test_kanban_dispatch_tick_hook.py (4✓, 1.4s)
+[100.0% |    33/~33 | ✓37 | ✗ 0] ✓ tests/hermes_cli/test_kanban_terminal_worker_reaper.py (4✓, 4.2s)
+
+=== Summary: 6 files, 37 tests passed, 0 failed (100% complete) in 14.5s (1 workers) ===
+  Durations cached to test_durations.json (6 files)
+
+=== Per-file subprocess time distribution ===
+  Files:   6
+  Total subprocess CPU-wall: 14.5s  (runner wall: 14.5s, parallelism: 1x)
+  P50: 2.60s  P90: 4.16s  P95: 4.16s  P99: 4.16s  Max: 4.16s
+  <1s: 1 files (17%)  <2s: 2 files (33%)
+  Top 10 slowest:
+      4.16s  tests/hermes_cli/test_kanban_terminal_worker_reaper.py
+      3.36s  tests/gateway/test_kanban_reconcile_orphans.py
+      2.60s  tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py
+      2.03s  tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py
+      1.41s  tests/hermes_cli/test_kanban_dispatch_tick_hook.py
+      0.96s  tests/hermes_cli/test_kanban_cli_dispatch_passthrough.py
+rc=0
+wall=23s

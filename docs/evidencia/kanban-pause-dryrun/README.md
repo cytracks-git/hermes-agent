@@ -51,3 +51,51 @@ spawna o card ready e muda o hash (`iterdump`) do board — o fixture provoca es
 - Suite ampla: nao rodada (timebox); so o recorte acima.
 - `tests/gateway/test_cron_fire_webhook.py` (sem aiohttp na imagem).
 - UI do dashboard: o JSON do nudge ganha `paused`; a tela nao foi exercitada no atlas.local.
+
+## Rodada R2 — pendencias do parecer 7500458177 (revisor distinto, head `eddbdf50`)
+Writer: outra sessao (nao a do commit `eddbdf50`, nem a do parecer). Nao revisa a si mesma; revisao
+independente obrigatoria no novo head.
+
+### O que mudou
+5. `dry_run` roda FORA da maquina de escrita: em `dispatch_once` a previa retorna antes do
+   `_dispatch_tick_lock` — nao cria/toma `kanban.db.dispatch.lock` (um tick real concorrente nao sai
+   `skipped_locked`), nao roda `wal_checkpoint(PASSIVE)`, nao dispara `on_kanban_dispatch_tick`
+   (assinante pode escrever; previa nao o aciona). Tick real inalterado. Sem o lock a previa e
+   best-effort: um tick real simultaneo pode deixa-la desatualizada (dito na docstring).
+6. Previa honesta: a saida de texto do `hermes kanban dispatch --dry-run` diz
+   "Dry run (read-only): reclaim/promotion not evaluated ...", para `Reclaimed: 0` nao ser lido como
+   medicao. Contrato do hook atualizado em `plugins.py` e `website/docs/.../hooks.md`
+   (`dry_run` do payload e sempre `False`).
+7. Teste do guard: o antigo `..._or_guard_event` prometia cobrir `respawn_guarded` sem acionar guard
+   (mutante M2 do revisor sobrevivia). Renomeado para o que mede (default_assignee) e novo
+   `test_dry_run_reports_active_guard_without_writing_event` semeia `delivery_closed`, com controle
+   no tick real (grava 1 evento).
+
+### Prova (Docker `--network none`, nao-root, imagem `sha256:d272b01661be`, `run_tests.sh -j 1 --file-retries 0`)
+`bash docs/evidencia/kanban-pause-dryrun/prova-r2.sh REPO OUT CAND` — recorte focado, sem suite ampla.
+| variante | mutacao | resultado (`out/r2-*.log`) |
+|---|---|---|
+| r2-cand | nenhuma (6 arquivos focados) | ver `out/r2-cand.log` (positivo: 0 failed) |
+| r2-m2-guard | dry_run volta a gravar `respawn_guarded` (M2 do revisor) | falha — teste do guard acusa |
+| r2-m4-lock | dry_run volta ao caminho travado (lock+ckpt+hook) | falha — lock/ckpt/hook + tick concorrente |
+| r2-m5-hook | dry_run dispara so o hook | falha |
+| r2-m6-ckpt | dry_run roda so o checkpoint | falha |
+| r2-m7-lockf | dry_run toma so o `.dispatch.lock` | falha |
+
+Sonda por chamador do revisor (`sonda-revisor.py`, copia sem alteracao; `sonda-r2.sh`):
+`out/r2-probe.jsonl`. dry_run sem pausa (core/CLI/dashboard): `files_changed=[]` (antes do R2:
+`["kanban.db.dispatch.lock"]`), `tick_hook=[]` (antes: `[true]`), 0 spawn, reporta 2. Controle positivo
+(tick real core/gateway): reclaim=1, 4 spawns, `kanban.db` e lock mudam, hook `[false]`.
+
+### Desvio de procedimento da rodada anterior (registro, NAO repetido)
+O autor de `eddbdf50` abriu este PR via `subprocess` (`gh pr create`) depois que o hook do shell
+bloqueou o comando — contorno de hook, registrado pelo revisor no parecer 7500458177 e ausente deste
+README ate aqui. Regra: hook bloqueou -> reporta e para; nao se usa subprocess/ferramenta alternativa.
+Nesta rodada o hook bloqueou um `git clone`/`commit` com composicao de shell; a resposta foi refazer
+como chamada simples literal (o que o proprio hook pede), sem subprocess nem outro caminho.
+
+### NAO MEDIDO (R2)
+- Suite ampla; `tests/gateway/test_cron_fire_webhook.py` (sem aiohttp na imagem).
+- Assinantes reais de `on_kanban_dispatch_tick` (nenhum conhecido foi exercitado).
+- Instalacao no vivo, backend 2340, config, pool: nao tocados.
+- UI do dashboard no atlas.local.
