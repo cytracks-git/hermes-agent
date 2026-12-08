@@ -2244,14 +2244,37 @@ def dispatch_once(
     The tick observer hook is not fired (same as the gateway, which skips the
     tick entirely while paused).
 
-    Wraps :func:`_dispatch_once_locked` in the non-blocking :func:`_dispatch_tick_lock`
-    so two dispatchers on one ``kanban.db`` never race a write tick on WAL
-    frames. The loser returns an empty ``DispatchResult`` with
-    ``skipped_locked=True`` and writes nothing; the lock is keyed on the
-    resolved DB path so unrelated boards tick in parallel.
+    ``dry_run`` is a READ-ONLY preview and runs entirely outside the write
+    machinery: it does not take the board's ``.dispatch.lock`` (so it never
+    creates that file nor makes a concurrent real tick return
+    ``skipped_locked``), does not run the periodic WAL checkpoint, and does
+    not fire ``on_kanban_dispatch_tick`` (a subscriber may write; a preview
+    must not trigger it). Without the lock the preview is best-effort: a real
+    tick running at the same moment can make it stale.
+
+    A real tick wraps :func:`_dispatch_once_locked` in the non-blocking
+    :func:`_dispatch_tick_lock` so two dispatchers on one ``kanban.db`` never
+    race a write tick on WAL frames. The loser returns an empty
+    ``DispatchResult`` with ``skipped_locked=True`` and writes nothing; the
+    lock is keyed on the resolved DB path so unrelated boards tick in parallel.
     """
     if _estop_engaged():
         return DispatchResult(paused=True)
+    if dry_run:
+        return _dispatch_once_locked(
+            conn,
+            spawn_fn=spawn_fn,
+            ttl_seconds=ttl_seconds,
+            dry_run=True,
+            max_spawn=max_spawn,
+            max_in_progress=max_in_progress,
+            failure_limit=failure_limit,
+            stale_timeout_seconds=stale_timeout_seconds,
+            board=board,
+            default_assignee=default_assignee,
+            max_in_progress_per_profile=max_in_progress_per_profile,
+            reconcile_orphans=reconcile_orphans,
+        )
 
     def _locked_tick() -> DispatchResult:
         return _dispatch_once_locked(

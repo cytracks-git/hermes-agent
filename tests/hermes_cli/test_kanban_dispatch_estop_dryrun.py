@@ -215,10 +215,9 @@ def test_dry_run_leaves_board_unchanged_and_still_reports(caller, kanban_home, s
     assert _digest() != before
 
 
-def test_dry_run_does_not_persist_default_assignee_or_guard_event(kanban_home, spawns,
-                                                                  all_assignees_spawnable):
-    """Contrato preexistente mantido: dry_run nao grava default_assignee nem
-    evento ``respawn_guarded``."""
+def test_dry_run_does_not_persist_default_assignee(kanban_home, spawns,
+                                                   all_assignees_spawnable):
+    """Contrato preexistente mantido: dry_run nao grava default_assignee."""
     with kbc.connect() as conn:
         orphan = kb.create_task(conn, title="sem dono")
         before = _board_digest(conn)
@@ -226,3 +225,113 @@ def test_dry_run_does_not_persist_default_assignee_or_guard_event(kanban_home, s
         assert orphan in res.auto_assigned_default
         assert kb.get_task(conn, orphan).assignee is None
         assert _board_digest(conn) == before
+
+
+def _guard_events(conn, task_id) -> int:
+    return conn.execute(
+        "SELECT COUNT(*) FROM task_events WHERE task_id = ? AND kind = 'respawn_guarded'",
+        (task_id,),
+    ).fetchone()[0]
+
+
+def test_dry_run_reports_active_guard_without_writing_event(kanban_home, spawns,
+                                                            all_assignees_spawnable):
+    """Guard ATIVO de verdade (``delivery_closed``): dry_run reporta o guard e
+    nao grava o evento ``respawn_guarded``. Controle: o tick real, no mesmo
+    board, grava 1 evento — prova que o fixture aciona o guard."""
+    with kbc.connect() as conn:
+        tid = kb.create_task(conn, title="ja integrado", assignee="alice")
+        with kb.write_txn(conn):
+            conn.execute("UPDATE tasks SET delivery_status='integrated' WHERE id=?", (tid,))
+        before = _board_digest(conn)
+        res = kbd.dispatch_once(conn, dry_run=True)
+        assert (tid, "delivery_closed") in res.respawn_guarded
+        assert _guard_events(conn, tid) == 0
+        assert _board_digest(conn) == before
+        assert spawns == []
+
+        real = kbd.dispatch_once(conn)
+        assert (tid, "delivery_closed") in real.respawn_guarded
+        assert _guard_events(conn, tid) == 1
+        assert spawns == []
+
+
+# ── dry_run fora da maquina de escrita: lock, checkpoint, hook ─────────────
+
+def test_dry_run_takes_no_lock_runs_no_checkpoint_fires_no_hook(
+        kanban_home, spawns, all_assignees_spawnable, monkeypatch):
+    from hermes_cli.plugins import get_plugin_manager
+
+    ticks: list[dict] = []
+    checkpoints: list[str] = []
+    real_ckpt = kbc._maybe_checkpoint_wal
+
+    def spy_ckpt(conn, db_path):
+        checkpoints.append(str(db_path))
+        return real_ckpt(conn, db_path)
+
+    monkeypatch.setattr(kbc, "_maybe_checkpoint_wal", spy_ckpt)
+    mgr = get_plugin_manager()
+    saved = {k: list(v) for k, v in mgr._hooks.items()}
+    mgr._hooks.setdefault("on_kanban_dispatch_tick", []).append(lambda **kw: ticks.append(kw))
+    try:
+        db_path = kb.kanban_db_path()
+        lock_path = db_path.with_name(db_path.name + ".dispatch.lock")
+        with kbc.connect() as conn:
+            ready = kb.create_task(conn, title="ready", assignee="alice")
+        assert not lock_path.exists()
+
+        # Preview com o lock LIVRE: nao cria o arquivo de lock, nao faz
+        # checkpoint, nao dispara o hook, e ainda reporta o que despacharia.
+        with kbc.connect() as conn:
+            res = kbd.dispatch_once(conn, dry_run=True)
+        assert [s[0] for s in res.spawned] == [ready]
+        assert not lock_path.exists(), "dry_run nao pode criar o .dispatch.lock"
+        assert checkpoints == [] and ticks == []
+
+        # Preview com o lock OCUPADO por outro dispatcher: nao disputa o lock
+        # (nao sai skipped_locked) e continua reportando.
+        with kbc._dispatch_tick_lock(db_path) as held:
+            assert held
+            with kbc.connect() as conn:
+                res = kbd.dispatch_once(conn, dry_run=True)
+        assert res.skipped_locked is False
+        assert [s[0] for s in res.spawned] == [ready]
+        assert checkpoints == [] and ticks == []
+
+        # Controle positivo: o tick real usa lock, checkpoint e hook.
+        lock_path.unlink(missing_ok=True)
+        kbc._LAST_WAL_CHECKPOINT.clear()
+        with kbc.connect() as conn:
+            kbd.dispatch_once(conn)
+        assert lock_path.exists()
+        assert len(checkpoints) == 1
+        assert [t["dry_run"] for t in ticks] == [False]
+        assert spawns == [ready]
+    finally:
+        mgr._hooks = saved
+
+
+def test_dry_run_does_not_block_a_concurrent_real_tick(kanban_home, spawns,
+                                                      all_assignees_spawnable, monkeypatch):
+    """Um tick real que roda ENQUANTO uma previa esta em voo nao sai
+    ``skipped_locked``: a previa nao segura o lock do board."""
+    real_tick: list = []
+    started: list[bool] = []
+    orig_budget = kbd._tick_spawn_budget
+
+    def budget_then_real_tick(conn, result, **kw):
+        # Dentro da previa (dry_run), dispara UM tick real no mesmo board.
+        if not started:
+            started.append(True)
+            with kbc.connect() as other:
+                real_tick.append(kbd.dispatch_once(other))
+        return orig_budget(conn, result, **kw)
+
+    with kbc.connect() as conn:
+        ready = kb.create_task(conn, title="ready", assignee="alice")
+    monkeypatch.setattr(kbd, "_tick_spawn_budget", budget_then_real_tick)
+    with kbc.connect() as conn:
+        kbd.dispatch_once(conn, dry_run=True)
+    assert real_tick and real_tick[0].skipped_locked is False
+    assert spawns == [ready]

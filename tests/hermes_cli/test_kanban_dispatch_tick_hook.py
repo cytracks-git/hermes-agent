@@ -6,7 +6,7 @@ board's single-writer dispatch lock has been released — the original fired
 inside ``_dispatch_tick_lock``, so a slow subscriber could extend the
 critical section and stall a sibling dispatcher. Verifies the post-lock
 contract directly, the ``outcome`` classification (including idle and
-contended ticks), ``dry_run`` propagation, and that a misbehaving
+contended ticks), that ``dry_run`` previews do NOT fire it, and that a misbehaving
 subscriber never breaks the dispatcher.
 """
 
