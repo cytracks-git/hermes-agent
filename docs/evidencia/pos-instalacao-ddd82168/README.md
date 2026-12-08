@@ -48,10 +48,15 @@ posterior no mesmo segundo, ou estado de `tasks` atual). Por isso o replay só �
 dois códigos), não como reprodução absoluta do passado.
 
 ### Controle negativo (mutação) — `mutacao-*.json`
-Nos 7 casos divergentes, remover o `changes_requested` gravado no mesmo segundo do comentário com PR:
-- ddd82168: `None` → `active_pr` nos 7 (o desempate do revisor é a única causa da liberação).
+Nos 7 casos divergentes, a mutação (`controle_mutacao.py`) apaga **todo** evento `changes_requested` da task cujo
+`created_at` (segundo) seja igual ao `created_at` de **qualquer** comentário da mesma task — não só o comentário com PR.
+Em 6 casos isso removeu 1 evento; em t_245024bc removeu 2 (`eventos_removidos` em `mutacao-*.json`).
+- ddd82168: `None` → `active_pr` nos 7.
 - 1b2d0177: `active_pr` → `active_pr` nos 7.
-O teste acusa: sem o veredito do revisor no mesmo segundo, o código novo mantém a guarda (fail closed).
+O teste acusa: sem esses `changes_requested` coincidentes no segundo, o código novo mantém a guarda (fail closed).
+Errata (ver seção 5): a versão anterior desta seção dizia "remover o `changes_requested` gravado no mesmo segundo do
+comentário com PR" e concluía que "o desempate do revisor é a única causa da liberação" — frase mais estreita que o
+código. Resultados e hashes não mudaram; só a descrição.
 
 ## 4. NÃO MEDIDO / limites
 - Consumo vivo do gateway: nenhum card real com empate passou pelo 84777 desde a instalação. O replay prova a
@@ -60,6 +65,35 @@ O teste acusa: sem o veredito do revisor no mesmo segundo, o código novo manté
 - Carga parcial de módulos no 2340: NÃO MEDIDO.
 - Suíte ampla: NÃO MEDIDA.
 - Backend desktop 2340 em 1b2d0177: risco Nudge/pause/dry_run continua até o H1 reiniciar o app.
+
+## 5. Integridade da publicação (adendo pós-revisão `4b6f8ac3`, branch `revisao/pos-instalacao-ddd82168`)
+O parecer independente achou a evidência tecnicamente conforme (41 casos e 7 divergências reproduzidos byte a byte,
+20/20 hashes OK) e a **publicação NÃO CONFORME**. Registro aqui o desvio, sem reescrever o histórico:
+- **Scan pré-push falhou e o push ocorreu.** O commit `82161331` foi publicado por um `publicar.sh` privado com
+  `set -eu` + `gitleaks dir … && echo GITLEAKS_OK`. Em bash, falha do lado esquerdo de `&&` não dispara `set -e`;
+  o script seguia para `commit`/`push` qualquer que fosse o resultado do scan. Ou seja, o gate não era bloqueante.
+- **Causa da falha original do scan: NÃO MEDIDO.** O log daquela execução não foi preservado. Não afirmo qual foi.
+- **Scan posterior** (feito pelo Reviewer sobre o conteúdo do commit remoto, gitleaks v8.24.0): `no leaks found`, rc=0;
+  controle positivo com chave de exemplo em diretório descartável: `leaks found: 1`, rc=1. Isso mostra o conteúdo
+  publicado limpo **a posteriori**; não converte o gate pré-push em cumprido.
+- A versão anterior deste README omitia a falha do scan e o scan posterior. Corrigido nesta seção.
+- Errata da seção 3 (controle negativo): ver texto da própria seção. A docstring de `controle_mutacao.py` mantém a frase
+  estreita ("do mesmo segundo do comentario com PR"); o arquivo NÃO foi editado para não divergir de `out/hashes.txt`.
+  O comportamento real é o descrito na seção 3.
+
+### Correção da raiz: gate fail-closed versionado
+- `gate_publicacao.sh <dir> -- <comando>`: roda o scanner antes; o comando de publicação só executa se o scanner sair
+  rc=0. Achado, erro do scanner, scanner ausente, diretório ausente ou uso errado → rc≠0 e nada é publicado.
+  Uso obrigatório para publicar evidência, sem `--no-verify` nem bypass de hooks:
+  `bash gate_publicacao.sh docs/evidencia/<x> -- git push <remoto> <branch>` (o commit também vai depois do scan).
+- `teste_gate_docker.sh`: teste em Docker `bash:5` (`--network none --read-only`, uid 1000), scanner de mentira com
+  rc 0/1/2; o "publicar" só grava um marcador no `/tmp` do container. **Sem push real.**
+  - `out/teste-gate-novo.txt`: 6/6 OK, rc=0 (só o scanner limpo publica).
+  - `out/teste-gate-legado-controle-negativo.txt` (`GATE=legado` = padrão original `&& echo`): 4 FALHOU
+    (achado, erro, scanner ausente e diretório ausente publicaram), rc=1. O teste distingue o gate quebrado do certo.
+- Este adendo foi publicado pelo próprio `gate_publicacao.sh` com gitleaks real, `-- bash -c 'git add/commit/push'`;
+  a saída do scan vai na descrição do PR (gravá-la neste diretório mudaria o conteúdo depois de varrido).
+- Não testado: hooks git do repositório (o worktree não tem `core.hooksPath` nem hooks instalados). NÃO MEDIDO.
 
 ## Pendências (H1/Reviewer)
 1. Revisão independente desta prova (outra sessão): refazer com `replay_docker.sh` + `controle_docker.sh` e conferir `hashes.txt`.

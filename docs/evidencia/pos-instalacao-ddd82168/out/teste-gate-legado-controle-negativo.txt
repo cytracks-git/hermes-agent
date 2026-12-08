@@ -1,0 +1,8 @@
+OK caso=scanner_limpo rc=0 publicou=sim esperado=sim
+FALHOU caso=scanner_achado rc=0 publicou=sim esperado=nao
+FALHOU caso=scanner_erro rc=0 publicou=sim esperado=nao
+FALHOU caso=scanner_ausente rc=0 publicou=sim esperado=nao
+FALHOU caso=diretorio_ausente rc=0 publicou=sim esperado=nao
+OK caso=uso_sem_separador publicou=nao esperado=nao
+gate=legado falhas=4
+rc=1
