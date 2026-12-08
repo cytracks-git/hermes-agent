@@ -1,0 +1,22 @@
+{
+ "snapshot_measured_at": 1796677017,
+ "tasks": 4046,
+ "base_guards": {
+  "active_pr": 9,
+  "recent_success": 1,
+  "blocker_auth": 1
+ },
+ "new_guards": {
+  "active_pr": 8,
+  "recent_success": 1,
+  "blocker_auth": 1
+ },
+ "changed": [
+  {
+   "id": "t_d84b34fd",
+   "status": "triage",
+   "base": "active_pr",
+   "new": null
+  }
+ ]
+}

@@ -1,0 +1,166 @@
+▶ no local venv — using Nix dev venv via HERMES_PYTHON: /usr/local/bin/python
+▶ running per-file parallel test suite via run_tests_parallel.py
+  (TZ=UTC LANG=C.UTF-8 PYTHONHASHSEED=0; clean env)
+▶ pre-compiling bytecode cache
+▶ launching test runner
+Discovered 1 test files (~6 tests) under ['tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py']; running with -j 1
+[100.0% |     6/~6 | ✓4 | ✗2] ✗ tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py (4✓ 2✗, 6.7s)
+
+  ╔╍ Failed: tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+  ║ __________ test_dashboard_nudge_max_only_tightens_the_configured_cap ___________
+  ║ 
+  ║ kanban_home = PosixPath('/var/tmp/hermes-pytest/r-bm4gjjzw/pytest-of-unknown/pytest-0/test_dashboard_nudge_max_only_0/.hermes')
+  ║ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa010ec40>
+  ║ all_assignees_spawnable = None
+  ║ 
+  ║     def test_dashboard_nudge_max_only_tightens_the_configured_cap(kanban_home, monkeypatch, all_assignees_spawnable):
+  ║         """``?max=`` from the UI never lifts ``kanban.max_spawn``: min() of both wins."""
+  ║         api = _dashboard_plugin_api()
+  ║         seen: dict = {}
+  ║     
+  ║         def fake_dispatch_once(conn, **kwargs):
+  ║             seen.update(kwargs)
+  ║             return kb.DispatchResult()
+  ║     
+  ║         monkeypatch.setattr(kbd, "dispatch_once", fake_dispatch_once)
+  ║         monkeypatch.setattr(
+  ║             kbd, "resolve_dispatch_caps",
+  ║             lambda cfg=None: {"max_spawn": 3, "max_in_progress": 4,
+  ║                               "max_in_progress_per_profile": 1, "default_assignee": "bob"},
+  ║         )
+  ║         api.dispatch(dry_run=True, max_n=8, board=None)
+  ║ >       assert seen["max_spawn"] == 3
+  ║ E       assert 8 == 3
+  ║ 
+  ║ tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py:95: AssertionError
+  ║ =========================== short test summary info ============================
+  ║ FAILED tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py::test_dashboard_nudge_respects_max_in_progress
+  ║ FAILED tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py::test_dashboard_nudge_max_only_tightens_the_configured_cap
+  ║ ========================= 2 failed, 4 passed in 5.81s ==========================
+  ║
+  ║  Repro: python -m pytest tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py
+  ╚╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+
+
+=== Summary: 1 files, 4 tests passed, 2 failed (100% complete) in 6.7s (1 workers) ===
+
+=== Per-file subprocess time distribution ===
+  Files:   1
+  Total subprocess CPU-wall: 6.7s  (runner wall: 6.7s, parallelism: 1x)
+  P50: 6.75s  P90: 6.75s  P95: 6.75s  P99: 6.75s  Max: 6.75s
+  <1s: 0 files (0%)  <2s: 0 files (0%)
+  Top 10 slowest:
+      6.75s  tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py
+
+=== Failure output ===
+
+--- tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py ---
+/usr/local/lib/python3.13/site-packages/pytest_asyncio/plugin.py:247: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.3.4, pluggy-1.7.0
+rootdir: /tmp/lab
+configfile: pyproject.toml
+plugins: timeout-2.4.0, asyncio-1.3.0, anyio-4.16.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 6 items
+
+tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py FF....           [100%]
+
+=================================== FAILURES ===================================
+________________ test_dashboard_nudge_respects_max_in_progress _________________
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-bm4gjjzw/pytest-of-unknown/pytest-0/test_dashboard_nudge_respects_0/.hermes')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa319c9d0>
+all_assignees_spawnable = None
+
+    def test_dashboard_nudge_respects_max_in_progress(kanban_home, monkeypatch, all_assignees_spawnable):
+        """Five ready tasks, host cap 2: the nudge spawns at most 2."""
+        api = _dashboard_plugin_api()
+        spawns: list = []
+        monkeypatch.setattr(kbd, "_default_spawn", _spawn_counter(spawns))
+        monkeypatch.setattr(
+            kbd, "resolve_dispatch_caps",
+            lambda cfg=None: {"max_spawn": None, "max_in_progress": 2,
+                              "max_in_progress_per_profile": None, "default_assignee": None},
+        )
+        with kbc.connect() as conn:
+            _seed_ready(conn, 5)
+    
+        out = api.dispatch(dry_run=False, max_n=8, board=None)
+    
+>       assert len(spawns) == 2, spawns
+E       AssertionError: ['t_37c06cc3', 't_fb7a397e', 't_12191d64', 't_0d3dec7c', 't_db2bb386']
+E       assert 5 == 2
+E        +  where 5 = len(['t_37c06cc3', 't_fb7a397e', 't_12191d64', 't_0d3dec7c', 't_db2bb386'])
+
+tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py:72: AssertionError
+------------------------------ Captured log setup ------------------------------
+WARNING  hermes_state:hermes_state_wal.py:559 kanban.db (kanban.db): linked SQLite 3.46.1 (interpreter /usr/local/bin/python) is vulnerable to the WAL-reset corruption bug (https://sqlite.org/wal.html#walresetbug) — using journal_mode=DELETE instead of enabling WAL. Upgrade to SQLite 3.51.3+ (or backports 3.50.7 / 3.44.6); Hermes-managed installs can repair the embedded runtime with `hermes update`. See `hermes doctor`. This warning fires once per process per database.
+------------------------------ Captured log call -------------------------------
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browser-use' registered browser provider: browser-use
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-browserbase' registered browser provider: browserbase
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'browser-firecrawl' registered browser provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered image_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered image_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'krea' registered image_gen provider: krea
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'meta-ai-image-gen' registered image_gen provider: meta-ai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai' registered image_gen provider: openai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openai-codex' registered image_gen provider: openai-codex
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered image_gen provider: nous
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered image_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'deepinfra' registered video_gen provider: deepinfra
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'fal' registered video_gen provider: fal
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'openrouter' registered video_gen provider: openrouter
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'xai' registered video_gen provider: xai
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-brave-free' registered web provider: brave-free
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-ddgs' registered web provider: ddgs
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-exa' registered web provider: exa
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-firecrawl' registered web provider: firecrawl
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-keenable' registered web provider: keenable
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-openai-native' registered web provider: openai-native
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-parallel' registered web provider: parallel
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-perplexity' registered web provider: perplexity
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-searxng' registered web provider: searxng
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-tavily' registered web provider: tavily
+INFO     hermes_cli.plugins:plugins.py:382 Plugin 'web-xai' registered web provider: xai
+INFO     hermes_cli.plugins:plugins.py:1345 Plugin discovery complete: 59 found, 53 enabled
+WARNING  hermes_cli.kanban_db:kanban_db_workspace.py:364 kanban: scratch workspaces are ephemeral — they're deleted when the task completes. Use --workspace worktree: (git worktree) or --workspace dir:/abs/path (existing dir) to preserve worker output. (task t_37c06cc3)
+__________ test_dashboard_nudge_max_only_tightens_the_configured_cap ___________
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-bm4gjjzw/pytest-of-unknown/pytest-0/test_dashboard_nudge_max_only_0/.hermes')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffa010ec40>
+all_assignees_spawnable = None
+
+    def test_dashboard_nudge_max_only_tightens_the_configured_cap(kanban_home, monkeypatch, all_assignees_spawnable):
+        """``?max=`` from the UI never lifts ``kanban.max_spawn``: min() of both wins."""
+        api = _dashboard_plugin_api()
+        seen: dict = {}
+    
+        def fake_dispatch_once(conn, **kwargs):
+            seen.update(kwargs)
+            return kb.DispatchResult()
+    
+        monkeypatch.setattr(kbd, "dispatch_once", fake_dispatch_once)
+        monkeypatch.setattr(
+            kbd, "resolve_dispatch_caps",
+            lambda cfg=None: {"max_spawn": 3, "max_in_progress": 4,
+                              "max_in_progress_per_profile": 1, "default_assignee": "bob"},
+        )
+        api.dispatch(dry_run=True, max_n=8, board=None)
+>       assert seen["max_spawn"] == 3
+E       assert 8 == 3
+
+tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py:95: AssertionError
+=========================== short test summary info ============================
+FAILED tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py::test_dashboard_nudge_respects_max_in_progress
+FAILED tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py::test_dashboard_nudge_max_only_tightens_the_configured_cap
+========================= 2 failed, 4 passed in 5.81s ==========================
+
+=== 1 file with test failures (2 tests failed) ===
+  tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py  (2 tests failed)
+rc=1
+wall=41s

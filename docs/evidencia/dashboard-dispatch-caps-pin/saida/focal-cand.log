@@ -1,0 +1,122 @@
+▶ no local venv — using Nix dev venv via HERMES_PYTHON: /usr/local/bin/python
+▶ running per-file parallel test suite via run_tests_parallel.py
+  (TZ=UTC LANG=C.UTF-8 PYTHONHASHSEED=0; clean env)
+▶ pre-compiling bytecode cache
+▶ launching test runner
+Discovered 91 test files (~620 tests) under ['tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py', 'tests/hermes_cli/test_kanban_approval_diagnostics.py', 'tests/hermes_cli/test_kanban_approval_wait.py', 'tests/hermes_cli/test_kanban_aux_affinity.py', 'tests/hermes_cli/test_kanban_block_classify.py', 'tests/hermes_cli/test_kanban_block_kinds.py', 'tests/hermes_cli/test_kanban_blocked_sticky.py', 'tests/hermes_cli/test_kanban_board_project.py', 'tests/hermes_cli/test_kanban_boards.py', 'tests/hermes_cli/test_kanban_cli.py', 'tests/hermes_cli/test_kanban_cli_dispatch_passthrough.py', 'tests/hermes_cli/test_kanban_cli_exit_status.py', 'tests/hermes_cli/test_kanban_comment_queries.py', 'tests/hermes_cli/test_kanban_complete_live_claim_guard.py', 'tests/hermes_cli/test_kanban_core_functionality.py', 'tests/hermes_cli/test_kanban_count_notify_subs.py', 'tests/hermes_cli/test_kanban_create_body_file.py', 'tests/hermes_cli/test_kanban_creator_origin.py', 'tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py', 'tests/hermes_cli/test_kanban_db.py', 'tests/hermes_cli/test_kanban_db_init.py', 'tests/hermes_cli/test_kanban_db_repair.py', 'tests/hermes_cli/test_kanban_decompose.py', 'tests/hermes_cli/test_kanban_decompose_db.py', 'tests/hermes_cli/test_kanban_default_assignee.py', 'tests/hermes_cli/test_kanban_delivery.py', 'tests/hermes_cli/test_kanban_diagnostics.py', 'tests/hermes_cli/test_kanban_dispatch_claim_allowlist.py', 'tests/hermes_cli/test_kanban_dispatch_lock.py', 'tests/hermes_cli/test_kanban_dispatch_tick_hook.py', 'tests/hermes_cli/test_kanban_gateway_restart_handoff.py', 'tests/hermes_cli/test_kanban_goal_judge_affinity.py', 'tests/hermes_cli/test_kanban_goal_mode.py', 'tests/hermes_cli/test_kanban_goal_mode_worker_log.py', 'tests/hermes_cli/test_kanban_goal_preflight.py', 'tests/hermes_cli/test_kanban_goal_review_handoff.py', 'tests/hermes_cli/test_kanban_graph_identity.py', 'tests/hermes_cli/test_kanban_host_cap.py', 'tests/hermes_cli/test_kanban_init_lock_bounded.py', 'tests/hermes_cli/test_kanban_lifecycle_hooks.py', 'tests/hermes_cli/test_kanban_list_undecodable_text.py', 'tests/hermes_cli/test_kanban_memory_guard.py', 'tests/hermes_cli/test_kanban_notify.py', 'tests/hermes_cli/test_kanban_parent_reopen_invalidation.py', 'tests/hermes_cli/test_kanban_parked_claim_residue.py', 'tests/hermes_cli/test_kanban_per_profile_cap.py', 'tests/hermes_cli/test_kanban_pr_acceptance.py', 'tests/hermes_cli/test_kanban_project_link.py', 'tests/hermes_cli/test_kanban_promote.py', 'tests/hermes_cli/test_kanban_reclaim_claim_lock_guard.py', 'tests/hermes_cli/test_kanban_respawn_reclaimed.py', 'tests/hermes_cli/test_kanban_review_ci.py', 'tests/hermes_cli/test_kanban_review_lifecycle.py', 'tests/hermes_cli/test_kanban_review_lifecycle_complete.py', 'tests/hermes_cli/test_kanban_review_surfaces.py', 'tests/hermes_cli/test_kanban_specify.py', 'tests/hermes_cli/test_kanban_specify_db.py', 'tests/hermes_cli/test_kanban_swarm.py', 'tests/hermes_cli/test_kanban_task_updated_hook.py', 'tests/hermes_cli/test_kanban_terminal_worker_reaper.py', 'tests/hermes_cli/test_kanban_transfer.py', 'tests/hermes_cli/test_kanban_transient_redispatch.py', 'tests/hermes_cli/test_kanban_watch_banner.py', 'tests/hermes_cli/test_kanban_worker_exit_decode.py', 'tests/hermes_cli/test_kanban_worker_exit_trailer.py', 'tests/hermes_cli/test_kanban_worker_image_extraction.py', 'tests/hermes_cli/test_kanban_worker_lifecycle_hooks.py', 'tests/hermes_cli/test_kanban_worker_pid_fingerprint.py', 'tests/hermes_cli/test_kanban_worker_session_source.py', 'tests/hermes_cli/test_kanban_worker_spawn_toolsets.py', 'tests/hermes_cli/test_kanban_worker_terminal_cwd.py', 'tests/hermes_cli/test_kanban_worktree_isolation.py', 'tests/hermes_cli/test_kanban_worktree_teardown.py', 'tests/hermes_cli/test_kanban_worktree_unicode_path.py', 'tests/hermes_cli/test_kanban_write_guard.py', 'tests/hermes_cli/test_kanban_write_txn_busy_retry.py', 'tests/plugins/test_kanban_attachments.py', 'tests/plugins/test_kanban_board_done_order.py', 'tests/plugins/test_kanban_board_lifecycle_api.py', 'tests/plugins/test_kanban_board_project_api.py', 'tests/plugins/test_kanban_dashboard_plugin.py', 'tests/plugins/test_kanban_dashboard_task_updated_hook.py', 'tests/plugins/test_kanban_estimate.py', 'tests/plugins/test_kanban_file_approval_api.py', 'tests/plugins/test_kanban_launch_identity.py', 'tests/plugins/test_kanban_model_override.py', 'tests/plugins/test_kanban_read_admission.py', 'tests/plugins/test_kanban_worker_runs.py', 'tests/plugins/test_kanban_ws_idle_disconnect.py', 'tests/gateway/test_kanban_watchers_mixin.py', 'tests/evals/test_kanban_pr_acceptance_live.py']; running with -j 4
+[  0.3% |     2/~620 | ✓2 | ✗0] ✓ tests/gateway/test_kanban_watchers_mixin.py (2✓, 4.0s)
+[  0.6% |     4/~620 | ✓4 | ✗0] ✓ tests/evals/test_kanban_pr_acceptance_live.py (2✓, 16.7s)
+[  1.1% |     7/~620 | ✓8 | ✗0] ✓ tests/hermes_cli/test_kanban_aux_affinity.py (4✓, 2.1s)
+[  1.5% |     9/~620 | ✓10 | ✗ 0] ✓ tests/hermes_cli/test_kanban_block_classify.py (2✓, 7.1s)
+[  3.4% |    21/~620 | ✓22 | ✗ 0] ✓ tests/hermes_cli/test_kanban_approval_diagnostics.py (12✓, 49.1s)
+[  4.0% |    25/~620 | ✓26 | ✗ 0] ✓ tests/hermes_cli/test_kanban_block_kinds.py (4✓, 29.7s)
+[  4.5% |    28/~620 | ✓29 | ✗ 0] ✓ tests/hermes_cli/test_kanban_blocked_sticky.py (3✓, 23.8s)
+[  5.6% |    35/~620 | ✓50 | ✗ 0] ✓ tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py (21✓, 77.6s)
+[  6.5% |    40/~620 | ✓55 | ✗ 0] ✓ tests/hermes_cli/test_kanban_board_project.py (5✓, 36.8s)
+[  6.8% |    42/~620 | ✓57 | ✗ 0] ✓ tests/hermes_cli/test_kanban_cli_dispatch_passthrough.py (2✓, 8.6s)
+[  6.9% |    43/~620 | ✓58 | ✗ 0] ✓ tests/hermes_cli/test_kanban_cli_exit_status.py (1✓, 5.9s)
+[ 11.0% |    68/~620 | ✓86 | ✗ 0] ✓ tests/hermes_cli/test_kanban_approval_wait.py (28✓, 105.0s)
+[ 11.1% |    69/~620 | ✓87 | ✗ 0] ✓ tests/hermes_cli/test_kanban_comment_queries.py (1✓, 2.5s)
+[ 12.3% |    76/~620 | ✓94 | ✗ 0] ✓ tests/hermes_cli/test_kanban_cli.py (7✓, 32.3s)
+[ 12.9% |    80/~620 | ✓98 | ✗ 0] ✓ tests/hermes_cli/test_kanban_count_notify_subs.py (4✓, 5.4s)
+[ 13.5% |    84/~620 | ✓102 | ✗  0] ✓ tests/hermes_cli/test_kanban_complete_live_claim_guard.py (4✓, 11.9s)
+[ 13.9% |    86/~620 | ✓104 | ✗  0] ✓ tests/hermes_cli/test_kanban_create_body_file.py (2✓, 6.3s)
+[ 14.0% |    87/~620 | ✓107 | ✗  0] ✓ tests/hermes_cli/test_kanban_creator_origin.py (3✓, 1.9s)
+[ 15.0% |    93/~620 | ✓113 | ✗  0] ✓ tests/hermes_cli/test_kanban_dashboard_dispatch_caps.py (6✓, 5.1s)
+[ 17.4% |   108/~620 | ✓134 | ✗  0] ✓ tests/hermes_cli/test_kanban_boards.py (21✓, 54.0s)
+[ 18.1% |   112/~620 | ✓138 | ✗  0] ✓ tests/hermes_cli/test_kanban_db_repair.py (4✓, 2.4s)
+[ 19.0% |   118/~620 | ✓144 | ✗  0] ✓ tests/hermes_cli/test_kanban_db_init.py (6✓, 4.2s)
+[ 19.4% |   120/~620 | ✓146 | ✗  0] ✓ tests/hermes_cli/test_kanban_decompose_db.py (2✓, 3.0s)
+[ 20.3% |   126/~620 | ✓152 | ✗  0] ✓ tests/hermes_cli/test_kanban_decompose.py (6✓, 5.1s)
+[ 21.0% |   130/~620 | ✓156 | ✗  0] ✓ tests/hermes_cli/test_kanban_delivery.py (4✓, 0.8s)
+[ 25.0% |   155/~620 | ✓183 | ✗  0] ✓ tests/hermes_cli/test_kanban_core_functionality.py (27✓, 25.8s)
+[ 25.3% |   157/~620 | ✓185 | ✗  0] ✓ tests/hermes_cli/test_kanban_default_assignee.py (2✓, 1.9s)
+[ 26.3% |   163/~620 | ✓191 | ✗  0] ✓ tests/hermes_cli/test_kanban_diagnostics.py (6✓, 1.0s)
+[ 26.6% |   165/~620 | ✓193 | ✗  0] ✓ tests/hermes_cli/test_kanban_dispatch_lock.py (2✓, 1.7s)
+[ 27.3% |   169/~620 | ✓197 | ✗  0] ✓ tests/hermes_cli/test_kanban_dispatch_tick_hook.py (4✓, 4.5s)
+[ 28.2% |   175/~620 | ✓206 | ✗  0] ✓ tests/hermes_cli/test_kanban_dispatch_claim_allowlist.py (9✓, 6.0s)
+[ 29.0% |   180/~620 | ✓211 | ✗  0] ✓ tests/hermes_cli/test_kanban_goal_judge_affinity.py (5✓, 0.8s)
+[ 29.4% |   182/~620 | ✓213 | ✗  0] ✓ tests/hermes_cli/test_kanban_goal_mode_worker_log.py (2✓, 0.9s)
+[ 30.2% |   187/~620 | ✓218 | ✗  0] ✓ tests/hermes_cli/test_kanban_goal_mode.py (5✓, 1.1s)
+[ 31.1% |   193/~620 | ✓223 | ✗  0] ✓ tests/hermes_cli/test_kanban_gateway_restart_handoff.py (5✓ 1s, 5.3s)
+[ 32.7% |   203/~620 | ✓233 | ✗  0] ✓ tests/hermes_cli/test_kanban_goal_preflight.py (10✓, 0.9s)
+[ 33.1% |   205/~620 | ✓235 | ✗  0] ✓ tests/hermes_cli/test_kanban_graph_identity.py (2✓, 3.1s)
+[ 33.5% |   208/~620 | ✓238 | ✗  0] ✓ tests/hermes_cli/test_kanban_goal_review_handoff.py (3✓, 3.7s)
+[ 33.9% |   210/~620 | ✓240 | ✗  0] ✓ tests/hermes_cli/test_kanban_lifecycle_hooks.py (2✓, 2.5s)
+[ 34.2% |   212/~620 | ✓242 | ✗  0] ✓ tests/hermes_cli/test_kanban_init_lock_bounded.py (2✓, 3.6s)
+[ 34.7% |   215/~620 | ✓245 | ✗  0] ✓ tests/hermes_cli/test_kanban_list_undecodable_text.py (3✓, 2.7s)
+[ 42.7% |   265/~620 | ✓301 | ✗  0] ✓ tests/hermes_cli/test_kanban_db.py (56✓ 1s, 30.4s)
+[ 45.0% |   279/~620 | ✓315 | ✗  0] ✓ tests/hermes_cli/test_kanban_memory_guard.py (14✓, 3.6s)
+[ 47.1% |   292/~620 | ✓329 | ✗  0] ✓ tests/hermes_cli/test_kanban_host_cap.py (14✓, 13.1s)
+[ 47.7% |   296/~620 | ✓333 | ✗  0] ✓ tests/hermes_cli/test_kanban_parent_reopen_invalidation.py (4✓, 4.4s)
+[ 48.1% |   298/~620 | ✓335 | ✗  0] ✓ tests/hermes_cli/test_kanban_per_profile_cap.py (2✓, 3.4s)
+[ 48.5% |   301/~620 | ✓338 | ✗  0] ✓ tests/hermes_cli/test_kanban_project_link.py (3✓, 3.0s)
+[ 49.4% |   306/~620 | ✓343 | ✗  0] ✓ tests/hermes_cli/test_kanban_promote.py (5✓, 7.7s)
+[ 49.7% |   308/~620 | ✓345 | ✗  0] ✓ tests/hermes_cli/test_kanban_reclaim_claim_lock_guard.py (2✓, 3.6s)
+[ 49.8% |   309/~620 | ✓346 | ✗  0] ✓ tests/hermes_cli/test_kanban_respawn_reclaimed.py (1✓, 1.9s)
+[ 52.6% |   326/~620 | ✓370 | ✗  0] ✓ tests/hermes_cli/test_kanban_parked_claim_residue.py (24✓, 22.6s)
+[ 53.9% |   334/~620 | ✓378 | ✗  0] ✓ tests/hermes_cli/test_kanban_pr_acceptance.py (8✓, 24.5s)
+[ 58.2% |   361/~620 | ✓408 | ✗  0] ✓ tests/hermes_cli/test_kanban_notify.py (30✓, 31.2s)
+[ 58.5% |   363/~620 | ✓410 | ✗  0] ✓ tests/hermes_cli/test_kanban_review_ci.py (2✓, 8.4s)
+[ 58.9% |   365/~620 | ✓412 | ✗  0] ✓ tests/hermes_cli/test_kanban_specify.py (2✓, 2.2s)
+[ 59.4% |   368/~620 | ✓415 | ✗  0] ✓ tests/hermes_cli/test_kanban_specify_db.py (3✓, 4.1s)
+[ 61.0% |   378/~620 | ✓424 | ✗  0] ✓ tests/hermes_cli/test_kanban_review_surfaces.py (9✓ 1s, 11.8s)
+[ 61.8% |   383/~620 | ✓429 | ✗  0] ✓ tests/hermes_cli/test_kanban_swarm.py (5✓, 7.2s)
+[ 62.3% |   386/~620 | ✓432 | ✗  0] ✓ tests/hermes_cli/test_kanban_task_updated_hook.py (3✓, 5.1s)
+[ 62.9% |   390/~620 | ✓436 | ✗  0] ✓ tests/hermes_cli/test_kanban_terminal_worker_reaper.py (4✓, 8.5s)
+[ 65.3% |   405/~620 | ✓455 | ✗  0] ✓ tests/hermes_cli/test_kanban_transfer.py (19✓, 10.3s)
+[ 69.7% |   432/~620 | ✓484 | ✗  0] ✓ tests/hermes_cli/test_kanban_review_lifecycle.py (29✓, 34.2s)
+[ 72.3% |   448/~620 | ✓506 | ✗  0] ✓ tests/hermes_cli/test_kanban_review_lifecycle_complete.py (22✓, 28.0s)
+[ 73.2% |   454/~620 | ✓512 | ✗  0] ✓ tests/hermes_cli/test_kanban_transient_redispatch.py (6✓, 4.8s)
+[ 73.5% |   456/~620 | ✓513 | ✗  0] ✓ tests/hermes_cli/test_kanban_worker_exit_decode.py (1✓ 1s, 1.0s)
+[ 73.7% |   457/~620 | ✓516 | ✗  0] ✓ tests/hermes_cli/test_kanban_watch_banner.py (3✓, 5.5s)
+[ 74.2% |   460/~620 | ✓519 | ✗  0] ✓ tests/hermes_cli/test_kanban_worker_image_extraction.py (3✓, 5.3s)
+[ 74.8% |   464/~620 | ✓524 | ✗  0] ✓ tests/hermes_cli/test_kanban_worker_exit_trailer.py (5✓, 7.0s)
+[ 75.6% |   469/~620 | ✓529 | ✗  0] ✓ tests/hermes_cli/test_kanban_worker_lifecycle_hooks.py (5✓, 10.1s)
+[ 75.8% |   470/~620 | ✓530 | ✗  0] ✓ tests/hermes_cli/test_kanban_worker_terminal_cwd.py (1✓, 6.7s)
+[ 76.1% |   472/~620 | ✓532 | ✗  0] ✓ tests/hermes_cli/test_kanban_worktree_isolation.py (2✓, 2.8s)
+[ 76.8% |   476/~620 | ✓536 | ✗  0] ✓ tests/hermes_cli/test_kanban_worker_spawn_toolsets.py (4✓, 14.6s)
+[ 77.6% |   481/~620 | ✓541 | ✗  0] ✓ tests/hermes_cli/test_kanban_worker_session_source.py (5✓, 15.5s)
+[ 78.7% |   488/~620 | ✓548 | ✗  0] ✓ tests/hermes_cli/test_kanban_worker_pid_fingerprint.py (7✓, 16.8s)
+[ 79.2% |   491/~620 | ✓549 | ✗  0] ✓ tests/hermes_cli/test_kanban_worktree_unicode_path.py (1✓ 2s, 1.1s)
+[ 79.7% |   494/~620 | ✓552 | ✗  0] ✓ tests/hermes_cli/test_kanban_write_txn_busy_retry.py (3✓, 1.5s)
+[ 80.2% |   497/~620 | ✓555 | ✗  0] ✓ tests/hermes_cli/test_kanban_write_guard.py (3✓, 1.7s)
+[ 80.5% |   499/~620 | ✓557 | ✗  0] ✓ tests/plugins/test_kanban_board_done_order.py (2✓, 9.4s)
+[ 82.7% |   513/~620 | ✓571 | ✗  0] ✓ tests/hermes_cli/test_kanban_worktree_teardown.py (14✓, 14.1s)
+[ 83.4% |   517/~620 | ✓575 | ✗  0] ✓ tests/plugins/test_kanban_board_lifecycle_api.py (4✓, 17.5s)
+[ 85.0% |   527/~620 | ✓585 | ✗  0] ✓ tests/plugins/test_kanban_attachments.py (10✓, 27.4s)
+[ 85.5% |   530/~620 | ✓588 | ✗  0] ✓ tests/plugins/test_kanban_dashboard_task_updated_hook.py (3✓, 16.2s)
+[ 86.5% |   536/~620 | ✓594 | ✗  0] ✓ tests/plugins/test_kanban_board_project_api.py (6✓, 25.6s)
+[ 87.3% |   541/~620 | ✓599 | ✗  0] ✓ tests/plugins/test_kanban_estimate.py (5✓, 9.1s)
+[ 87.6% |   543/~620 | ✓603 | ✗  0] ✓ tests/plugins/test_kanban_file_approval_api.py (4✓, 8.2s)
+[ 87.7% |   544/~620 | ✓604 | ✗  0] ✓ tests/plugins/test_kanban_read_admission.py (1✓, 4.1s)
+[ 88.1% |   546/~620 | ✓609 | ✗  0] ✓ tests/plugins/test_kanban_launch_identity.py (5✓, 11.2s)
+[ 88.5% |   549/~620 | ✓612 | ✗  0] ✓ tests/plugins/test_kanban_ws_idle_disconnect.py (3✓, 1.3s)
+[ 89.2% |   553/~620 | ✓616 | ✗  0] ✓ tests/plugins/test_kanban_worker_runs.py (4✓, 4.9s)
+[ 92.1% |   571/~620 | ✓634 | ✗  0] ✓ tests/plugins/test_kanban_model_override.py (18✓, 21.2s)
+[100.0% |   620/~620 | ✓682 | ✗  0] ✓ tests/plugins/test_kanban_dashboard_plugin.py (48✓ 1s, 57.7s)
+
+=== Summary: 91 files, 682 tests passed, 0 failed, 7 skipped (100% complete) in 302.5s (4 workers) ===
+
+  note: macos_only tests (in 1 file) were SKIPPED on this host (linux); they run on the tests-os CI lane (macos-latest).
+  note: windows_only tests (in 2 files) were SKIPPED on this host (linux); they run on the tests-os CI lane (windows-latest).
+  Durations cached to test_durations.json (91 files)
+
+=== Per-file subprocess time distribution ===
+  Files:   91
+  Total subprocess CPU-wall: 1158.0s  (runner wall: 302.5s, parallelism: 4x)
+  P50: 5.89s  P90: 30.39s  P95: 49.07s  P99: 104.99s  Max: 104.99s
+  <1s: 6 files (7%)  <2s: 15 files (16%)
+  Top 10 slowest:
+    104.99s  tests/hermes_cli/test_kanban_approval_wait.py
+     77.63s  tests/hermes_cli/test_kanban_active_pr_reviewer_tie.py
+     57.66s  tests/plugins/test_kanban_dashboard_plugin.py
+     53.95s  tests/hermes_cli/test_kanban_boards.py
+     49.07s  tests/hermes_cli/test_kanban_approval_diagnostics.py
+     36.76s  tests/hermes_cli/test_kanban_board_project.py
+     34.22s  tests/hermes_cli/test_kanban_review_lifecycle.py
+     32.28s  tests/hermes_cli/test_kanban_cli.py
+     31.17s  tests/hermes_cli/test_kanban_notify.py
+     30.39s  tests/hermes_cli/test_kanban_db.py
+rc=0
+wall=349s

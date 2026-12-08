@@ -1,0 +1,121 @@
+▶ no local venv — using Nix dev venv via HERMES_PYTHON: /usr/local/bin/python
+▶ running per-file parallel test suite via run_tests_parallel.py
+  (TZ=UTC LANG=C.UTF-8 PYTHONHASHSEED=0; clean env)
+▶ pre-compiling bytecode cache
+▶ launching test runner
+Discovered 1 test files (~8 tests) under ['tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py']; running with -j 1
+[100.0% |     8/~8 | ✓11 | ✗ 1] ✗ tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py (11✓ 1✗, 5.7s)
+
+  ╔╍ Failed: tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py ╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+  ║         def spy_ckpt(conn, db_path):
+  ║             checkpoints.append(str(db_path))
+  ║             return real_ckpt(conn, db_path)
+  ║     
+  ║         monkeypatch.setattr(kbc, "_maybe_checkpoint_wal", spy_ckpt)
+  ║         mgr = get_plugin_manager()
+  ║         saved = {k: list(v) for k, v in mgr._hooks.items()}
+  ║         mgr._hooks.setdefault("on_kanban_dispatch_tick", []).append(lambda **kw: ticks.append(kw))
+  ║         try:
+  ║             db_path = kb.kanban_db_path()
+  ║             lock_path = db_path.with_name(db_path.name + ".dispatch.lock")
+  ║             with kbc.connect() as conn:
+  ║                 ready = kb.create_task(conn, title="ready", assignee="alice")
+  ║             assert not lock_path.exists()
+  ║     
+  ║             # Preview com o lock LIVRE: nao cria o arquivo de lock, nao faz
+  ║             # checkpoint, nao dispara o hook, e ainda reporta o que despacharia.
+  ║             with kbc.connect() as conn:
+  ║                 res = kbd.dispatch_once(conn, dry_run=True)
+  ║             assert [s[0] for s in res.spawned] == [ready]
+  ║ >           assert not lock_path.exists(), "dry_run nao pode criar o .dispatch.lock"
+  ║ E           AssertionError: dry_run nao pode criar o .dispatch.lock
+  ║ E           assert not True
+  ║ E            +  where True = exists()
+  ║ E            +    where exists = PosixPath('/var/tmp/hermes-pytest/r-ivj2bzzh/pytest-of-unknown/pytest-0/test_dry_run_takes_no_lock_run0/.hermes/kanban.db.dispatch.lock').exists
+  ║ 
+  ║ tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py:308: AssertionError
+  ║ =========================== short test summary info ============================
+  ║ FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_takes_no_lock_runs_no_checkpoint_fires_no_hook
+  ║ ========================= 1 failed, 11 passed in 5.09s =========================
+  ║
+  ║  Repro: python -m pytest tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py
+  ╚╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍
+
+
+=== Summary: 1 files, 11 tests passed, 1 failed (100% complete) in 5.7s (1 workers) ===
+
+=== Per-file subprocess time distribution ===
+  Files:   1
+  Total subprocess CPU-wall: 5.7s  (runner wall: 5.7s, parallelism: 1x)
+  P50: 5.65s  P90: 5.65s  P95: 5.65s  P99: 5.65s  Max: 5.65s
+  <1s: 0 files (0%)  <2s: 0 files (0%)
+  Top 10 slowest:
+      5.65s  tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py
+
+=== Failure output ===
+
+--- tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py ---
+/usr/local/lib/python3.13/site-packages/pytest_asyncio/plugin.py:247: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.3.4, pluggy-1.7.0
+rootdir: /tmp/lab
+configfile: pyproject.toml
+plugins: timeout-2.4.0, asyncio-1.3.0, anyio-4.16.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 12 items
+
+tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py ..........F.       [100%]
+
+=================================== FAILURES ===================================
+_________ test_dry_run_takes_no_lock_runs_no_checkpoint_fires_no_hook __________
+
+kanban_home = PosixPath('/var/tmp/hermes-pytest/r-ivj2bzzh/pytest-of-unknown/pytest-0/test_dry_run_takes_no_lock_run0/.hermes')
+spawns = [], all_assignees_spawnable = None
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff88251390>
+
+    def test_dry_run_takes_no_lock_runs_no_checkpoint_fires_no_hook(
+            kanban_home, spawns, all_assignees_spawnable, monkeypatch):
+        from hermes_cli.plugins import get_plugin_manager
+    
+        ticks: list[dict] = []
+        checkpoints: list[str] = []
+        real_ckpt = kbc._maybe_checkpoint_wal
+    
+        def spy_ckpt(conn, db_path):
+            checkpoints.append(str(db_path))
+            return real_ckpt(conn, db_path)
+    
+        monkeypatch.setattr(kbc, "_maybe_checkpoint_wal", spy_ckpt)
+        mgr = get_plugin_manager()
+        saved = {k: list(v) for k, v in mgr._hooks.items()}
+        mgr._hooks.setdefault("on_kanban_dispatch_tick", []).append(lambda **kw: ticks.append(kw))
+        try:
+            db_path = kb.kanban_db_path()
+            lock_path = db_path.with_name(db_path.name + ".dispatch.lock")
+            with kbc.connect() as conn:
+                ready = kb.create_task(conn, title="ready", assignee="alice")
+            assert not lock_path.exists()
+    
+            # Preview com o lock LIVRE: nao cria o arquivo de lock, nao faz
+            # checkpoint, nao dispara o hook, e ainda reporta o que despacharia.
+            with kbc.connect() as conn:
+                res = kbd.dispatch_once(conn, dry_run=True)
+            assert [s[0] for s in res.spawned] == [ready]
+>           assert not lock_path.exists(), "dry_run nao pode criar o .dispatch.lock"
+E           AssertionError: dry_run nao pode criar o .dispatch.lock
+E           assert not True
+E            +  where True = exists()
+E            +    where exists = PosixPath('/var/tmp/hermes-pytest/r-ivj2bzzh/pytest-of-unknown/pytest-0/test_dry_run_takes_no_lock_run0/.hermes/kanban.db.dispatch.lock').exists
+
+tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py:308: AssertionError
+=========================== short test summary info ============================
+FAILED tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py::test_dry_run_takes_no_lock_runs_no_checkpoint_fires_no_hook
+========================= 1 failed, 11 passed in 5.09s =========================
+
+=== 1 file with test failures (1 test failed) ===
+  tests/hermes_cli/test_kanban_dispatch_estop_dryrun.py  (1 test failed)
+rc=1
+wall=15s

@@ -165,7 +165,8 @@ VALID_HOOKS: Set[str] = {
     #   worker_pid, heartbeat_stale, retry_status.
     # task_updated (committed task-row write outside claim/complete/block, in whichever process
     #   committed it): changed_fields — field NAMES only, never values.
-    # dispatch_tick (once per dispatch_once, strictly AFTER the dispatch lock is released): board,
+    # dispatch_tick (once per REAL dispatch_once tick, strictly AFTER the dispatch lock is released;
+    #   dry_run previews and paused ticks do not fire it, so dry_run is always False): board,
     #   profile_name, dry_run, outcome ("ok"|"skipped_locked"|"idle"), result: DispatchResult
     #   (privacy: task ids, assignees, workspace paths).
     "on_kanban_worker_spawned", "on_kanban_worker_exited", "on_kanban_worker_stale_claim",
@@ -173,7 +174,7 @@ VALID_HOOKS: Set[str] = {
     # gateway_platform_event: normalized envelopes only, never raw SDK objects or adapter handles.
     # Kwargs: platform, event_type, payload (event_type-local; see hooks.md). New event types land
     # only together with real fire-sites.
-    # on_kanban_dispatch_tick fires once per dispatcher tick in dispatch_once, strictly AFTER the board's
+    # on_kanban_dispatch_tick fires once per real (non-dry-run, non-paused) dispatcher tick in dispatch_once, strictly AFTER the board's
     # single-writer dispatch lock has been released (the #56066 original fired inside the lock — the #64231
     # disposition mandates the post-lock re-port), so a slow subscriber can never extend the writer critical
     # section. Kwargs: board: str | None, profile_name: str, dry_run: bool, outcome: "ok" | "skipped_locked"

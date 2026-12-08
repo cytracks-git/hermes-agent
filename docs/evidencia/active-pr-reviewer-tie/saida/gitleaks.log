@@ -1,0 +1,3 @@
+gitleaks v8.30.0 dir docs/evidencia/active-pr-reviewer-tie rc=0 (no leaks found)
+test rc=0 [90m8:58PM[0m [32mINF[0m [1mno leaks found[0m
+dispatch rc=0 [90m8:58PM[0m [32mINF[0m [1mno leaks found[0m
