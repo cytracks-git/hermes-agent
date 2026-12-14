@@ -338,6 +338,49 @@ def _cmd_gc(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_reconcile_prs(args: argparse.Namespace) -> int:
+    """So-relato abre SQLite ``mode=ro``: nem init, migracao ou checkpoint.
+    A aplicacao e opt-in e usa as mesmas transicoes do board."""
+    import sqlite3
+    from hermes_cli.kanban_review_ci import reconcile_prs
+
+    apply = bool(getattr(args, "apply", False))
+    if apply:
+        kb.init_db()
+        conn = kb.connect()
+    else:
+        db = kb.kanban_db_path().resolve()
+        conn = sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)
+        conn.row_factory = sqlite3.Row
+    try:
+        started = time.monotonic()
+        report = reconcile_prs(conn, apply=apply, repos=getattr(args, "repo", None))
+        report["elapsed_seconds"] = round(time.monotonic() - started, 3)
+    finally:
+        conn.close()
+    if getattr(args, "json", False):
+        _print_json(report, ascii=True)
+    else:
+        print(
+            f"PR reconciliation ({report['mode']}): {len(report['repos'])} repos, "
+            f"{sum(r['calls'] for r in report['repos'])} GitHub calls in {report['elapsed_seconds']}s"
+        )
+        for item in report["closed_pr_cards"]:
+            print(
+                f"  {item['task_id']} {item['pr_state']} {item['pr']}: {item['action']}"
+                + (" (applied)" if item["applied"] else "")
+            )
+        for item in report["stale_verdicts"]:
+            print(
+                f"  {item['task_id']} stale: {item['accepted_sha']} != {item['head_sha']}"
+            )
+        for item in report["open_prs_without_card"]:
+            print(f"  Pending card: {item['url']}")
+        for item in report["errors"]:
+            print(f"  {item['repo']}: {item['error']} — {item['detail']}")
+    return 2 if report["errors"] else 0
+
+
 def _cmd_repair(args: argparse.Namespace) -> int:
     """Integrity check + narrow index-REINDEX auto-repair. Dispatched BEFORE
     the auto ``kb.init_db()`` (init refuses corrupt DBs). Exit 0 = healthy /
