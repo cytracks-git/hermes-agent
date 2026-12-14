@@ -439,6 +439,13 @@ _SPECS = [
              "class is reported and left untouched (fail-closed). Exits 0 when the DB is healthy "
              "or was repaired, non-zero when it is still corrupt."
          )),
+    _cmd("reconcile-prs", [
+        _arg("--apply", action="store_true",
+             help="Write: archive cards of merged/closed PRs and mark stale verdicts (default: report only)"),
+        _arg("--repo", action="append", metavar="OWNER/REPO",
+             help="Limit to this repository (repeatable; default: every repo named in a live contract)"),
+        _json_flag(help="Emit the report as JSON"),
+    ], help="Sync PR-linked cards with GitHub PR state (one GraphQL call per repo)"),
 ]
 
 

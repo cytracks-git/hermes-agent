@@ -28,7 +28,11 @@ def test_review_with_published_pr_spawns_ci_child_gated_on_latest_exact_head(git
         _review(conn, tid, run, published_pr=PR, head_sha=sha)
         (child_id,) = _children(conn, tid)
         child = kb.get_task(conn, child_id)
-        assert child.assignee == "revisor" and child.assignee != "executor"
+        assert child is not None
+        assert child.assignee == "default" and child.assignee != "executor"
+        parent = kb.get_task(conn, tid)
+        assert parent is not None and parent.completion_contract == PR
+        assert parent.assignee == "revisor"
         assert child.completion_contract == PR
         assert child.status == "todo"  # waits for the implementation review
         assert sha[:8] in child.title and child.title.startswith("[ci]")
@@ -44,7 +48,12 @@ def test_review_with_published_pr_spawns_ci_child_gated_on_latest_exact_head(git
         _review(conn, tid, run, published_pr=PR, head_sha="c" * 40)
         assert _children(conn, tid) == [child_id]
 
+        assert not kb.complete_task(conn, tid, summary="miolo no head superado")
+        github.update(head="c" * 40, conclusion="pending")
         assert kb.complete_task(conn, tid, summary="miolo PASSA")
+        parent = kb.get_task(conn, tid)
+        assert parent is not None and parent.accepted_sha == "c" * 40
+        sha = "c" * 40
         assert kb.get_task(conn, child_id).status == "ready"
 
         # Negative controls: an old-head success and a latest cancelled rerun

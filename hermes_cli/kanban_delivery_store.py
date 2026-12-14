@@ -64,7 +64,9 @@ def classify_task(conn, task_id, receipt: dict | None, metadata) -> dict:
     applicability = infer_applicability(contract, meta)
     if row and row["applicability"] and "applicability" not in meta:
         applicability = row["applicability"]
-    accepted_sha = meta.get("accepted_sha") or (row["accepted_sha"] if row else None)
+    accepted_sha = meta.get("accepted_sha")
+    if receipt is None and row and not accepted_sha:
+        accepted_sha = row["accepted_sha"]
     local_phase = meta.get("local_phase") or (row["local_phase"] if row else None)
     extra = extra_facts_from_metadata(meta, independent_review=_independent_review(conn, task_id))
     if row and row["delivery_status"]:
@@ -130,6 +132,9 @@ def persist_delivery(conn, task_id, classified: dict, metadata) -> None:
 def apply_delivery_on_complete(conn, task_id, acceptance, metadata) -> dict:
     receipt = None if acceptance is None else acceptance[1]
     classified = classify_task(conn, task_id, receipt, metadata)
+    # Medição automática não é autorização explícita de integração.
+    if receipt is not None:
+        metadata = {**(metadata or {}), "accepted_sha": receipt["head_sha"]}
     persist_delivery(conn, task_id, classified, metadata)
     return classified
 

@@ -1354,16 +1354,11 @@ def create_task(
     parents = tuple(p for p in parents if p)
     skills_list = _normalize_task_skills(skills)
 
-    # Idempotency check BEFORE the write txn (no lock held); a concurrent-create
-    # race may insert twice, the next lookup stabilises on the newest.
-    if idempotency_key:
-        row = conn.execute(
-            "SELECT id FROM tasks WHERE idempotency_key = ? "
-            "AND status != 'archived' "
-            "ORDER BY created_at DESC LIMIT 1", (idempotency_key,),
-        ).fetchone()
-        if row:
-            return row["id"]
+    from hermes_cli.kanban_review_ci import ci_identity, reuse_ci, ensure_coordinator
+
+    ci = ci_identity(title, completion_contract, assignee, idempotency_key)
+    if ci:
+        idempotency_key, assignee = ci
 
     now = int(time.time())
 
@@ -1381,7 +1376,19 @@ def create_task(
             # allow_nested: graph builders compose create_task under one outer
             # commit so the dispatcher never sees a half-built graph.
             with write_txn(conn, allow_nested=True):
+                # A busca e o INSERT precisam do mesmo BEGIN IMMEDIATE.
+                if not ci and idempotency_key:
+                    row = conn.execute(
+                        "SELECT id FROM tasks WHERE idempotency_key = ? AND status != 'archived' "
+                        "ORDER BY created_at DESC LIMIT 1", (idempotency_key,),
+                    ).fetchone()
+                    if row:
+                        return row["id"]
                 task_status, tenant = initial_task_state(conn, parents, initial_status, triage, tenant)
+                if ci:
+                    existing = reuse_ci(conn, completion_contract, idempotency_key, parents, tenant)
+                    if existing:
+                        return existing
                 # Project worktree: fresh dir under the repo + deterministic
                 # branch, instead of the random ``wt/<id>`` worker fallback.
                 if project_obj is not None and workspace_kind == "worktree":
@@ -1455,6 +1462,8 @@ def create_task(
                 # ACK-edge: the originating channel hears a child BLOCK, not just the fan-in.
                 inherit_creator_origin(conn, task_id, creator_task_id, created_at=now)
                 _inherit_notify_subs(conn, task_id, parents, created_at=now)
+                if ci and assignee != "default":
+                    ensure_coordinator(conn, task_id, completion_contract, tenant)
             return task_id
         except sqlite3.IntegrityError:
             if attempt == 1:
@@ -2818,6 +2827,7 @@ def complete_task(
             return False
         from hermes_cli.kanban_delivery_store import apply_delivery_on_complete
         apply_delivery_on_complete(conn, task_id, acceptance, metadata)
+
         if isinstance(metadata, dict):
             _stage_completion_artifacts(conn, task_id, metadata, now)
         run_id = _end_run(
@@ -3874,8 +3884,14 @@ def specify_triage_task(
     return True
 
 
-def archive_task(conn: sqlite3.Connection, task_id: str, *, signal_fn=None) -> bool:
+def archive_task(
+    conn: sqlite3.Connection, task_id: str, *, signal_fn=None, reason: Optional[str] = None,
+    expected_pr: Optional[tuple[str, str]] = None,
+) -> bool:
     """Archive a task; a *running* task's host-local worker is terminated.
+
+    O reconciliador exige a mesma URL e estado, sem execução ativa. Nesse
+    caminho preserva o workspace e registra o motivo na mesma transação.
 
     Clearing ``worker_pid`` in the DB alone left the OS process running past its
     own archive — it kept executing (and pushing work) against a task nothing
@@ -3890,10 +3906,16 @@ def archive_task(conn: sqlite3.Connection, task_id: str, *, signal_fn=None) -> b
     """
     with write_txn(conn):
         row = conn.execute(
-            "SELECT status, claim_lock, worker_pid, worker_started_at FROM tasks WHERE id = ?",
-            (task_id,),
+            "SELECT status, claim_lock, worker_pid, worker_started_at, current_run_id, "
+            "completion_contract FROM tasks WHERE id = ?", (task_id,),
         ).fetchone()
         if not row:
+            return False
+        if expected_pr is not None and (
+            (row["completion_contract"], row["status"]) != expected_pr or not reason
+            or row["status"] == "running" or row["current_run_id"] is not None
+            or row["worker_pid"] is not None or row["claim_lock"] is not None
+        ):
             return False
         was_running = row["status"] == "running"
         prev_pid, prev_lock, prev_started = row["worker_pid"], row["claim_lock"], row["worker_started_at"]
@@ -3909,15 +3931,19 @@ def archive_task(conn: sqlite3.Connection, task_id: str, *, signal_fn=None) -> b
             conn, task_id, outcome="reclaimed", status="reclaimed",
             summary="task archived with run still active",
         )
-        _append_event(conn, task_id, "archived", None, run_id=run_id)
+        _append_event(conn, task_id, "archived", {"reason": reason} if reason else None, run_id=run_id)
+        if expected_pr is not None and reason:
+            from hermes_cli.kanban_review_ci import RECONCILER
+            add_comment(conn, task_id, RECONCILER, reason)
     if was_running:
         termination = _terminate_reclaimed_worker(prev_pid, prev_lock, signal_fn=signal_fn, started_at=prev_started)
         with write_txn(conn):
             _append_event(conn, task_id, "archive_worker_termination", termination, run_id=run_id)
-    # ``archived`` parents no longer block children; promote them now.
-    recompute_ready(conn)
-    # Reap the workspace on archive too (never-completed tasks kept it forever).
-    _cleanup_workspace(conn, task_id)
+    # No lote de PRs, não promova outro alvo entre a leitura e seu arquivo.
+    # A promoção normal fica para o próximo tick do dispatcher.
+    if expected_pr is None:
+        recompute_ready(conn)
+        _cleanup_workspace(conn, task_id)
     return True
 
 
@@ -4664,7 +4690,7 @@ from hermes_cli.kanban_db_dispatch import (  # noqa: E402
     DispatchResult,
     _clear_failure_counter,
     _defer_reclaim_for_live_worker,
-    _pid_alive,
+    _pid_alive as _pid_alive,
     _record_task_failure,
     _terminate_reclaimed_worker,
     _worker_alive,
