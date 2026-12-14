@@ -26,6 +26,8 @@ def prepare_acceptance(conn, task_id, expected_run_id, metadata):
     meta = metadata if isinstance(metadata, dict) else {}
     published_pr = meta.get("published_pr")
     match = _PR.fullmatch(published_pr) if isinstance(published_pr, str) else None
+    if "published_pr" in meta and not match:
+        return False
     if (not contract or contract == "local-only") and not published_pr:
         return None
     if status not in {"running", "ready", "blocked", "review"} or (
@@ -79,9 +81,10 @@ def prepare_acceptance(conn, task_id, expected_run_id, metadata):
                 requested,
             )
         )
+        or (local_review and not (accepted or meta.get("head_sha") or requested))
         or (
-            (local_review or (key or "").startswith("pr-opinion:"))
-            and not (accepted or meta.get("head_sha") or requested)
+            (key or "").startswith("pr-opinion:")
+            and not (accepted or meta.get("head_sha"))
         )
     ):
         receipt.update(
@@ -102,12 +105,25 @@ def record_acceptance(conn, task_id, acceptance):
     if _snapshot(conn, task_id) != snapshot:
         return False
     if receipt["ok"] and (snapshot[3] or "").startswith("review-ci:"):
-        # Um parecer de outro SHA não satisfaz a coordenação mesmo se está done.
+        # O pedido automático mais recente de cada perfil substitui os anteriores
+        # daquele perfil, não os de outro revisor nem os pareceres manuais.
         if conn.execute(
-            "SELECT 1 FROM task_links l JOIN tasks p ON p.id=l.parent_id WHERE l.child_id=? "
-            "AND p.idempotency_key LIKE 'pr-opinion:%' AND (p.accepted_sha IS NOT ? "
-            "OR p.delivery_status='invalidated' OR p.status!='done') LIMIT 1",
-            (task_id, receipt["head_sha"]),
+            """
+            WITH parents AS (SELECT p.id, p.idempotency_key, p.accepted_sha, p.completion_contract,
+                                    p.delivery_status, p.status FROM tasks p JOIN task_links l
+                             ON p.id=l.parent_id WHERE l.child_id=?),
+            latest AS (
+                SELECT MAX(e.id) AS event_id FROM task_events e JOIN parents p ON p.id=e.task_id
+                WHERE e.kind='review_requested' AND json_extract(e.payload,'$.ci_child')=?
+                GROUP BY json_extract(e.payload,'$.reviewer')
+            )
+            SELECT 1 FROM parents p
+            WHERE (p.idempotency_key LIKE 'pr-opinion:%' OR p.id IN (
+                SELECT task_id FROM task_events WHERE id IN (SELECT event_id FROM latest)
+            )) AND (p.accepted_sha IS NOT ? OR p.completion_contract IS NOT ? COLLATE NOCASE
+                    OR p.delivery_status='invalidated' OR p.status!='done') LIMIT 1
+            """,
+            (task_id, task_id, receipt["head_sha"], snapshot[2]),
         ).fetchone():
             receipt.update(
                 ok=False,

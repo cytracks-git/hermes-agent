@@ -107,14 +107,45 @@ def test_review_without_valid_pr_spawns_no_ci_child(github):  # noqa: F811
         _review(conn, plain, kb.claim_task(conn, plain).current_run_id, commit="abc")
         assert _children(conn, plain) == []
 
-        bogus = kb.create_task(conn, title="bad url", assignee="executor")
-        _review(
+
+@pytest.mark.parametrize(
+    "publication",
+    [
+        {"url": PR, "head_sha": "a" * 40},
+        "https://github.com/acme/repo/pulls",
+        {},
+        None,
+        "",
+    ],
+)
+def test_invalid_publication_refused_before_ending_run(github, publication):  # noqa: F811
+    with connect() as conn:
+        tid = kb.create_task(conn, title="impl", assignee="executor")
+        claimed = kb.claim_task(conn, tid)
+        assert claimed is not None
+        run = claimed.current_run_id
+        before = list(conn.iterdump())
+        metadata = {"published_pr": publication}
+        ok, reason = kb.request_review(
             conn,
-            bogus,
-            kb.claim_task(conn, bogus).current_run_id,
-            published_pr="https://github.com/acme/repo/pulls",
+            tid,
+            reviewer="revisor",
+            expected_run_id=run,
+            metadata=metadata,
+            with_reason=True,
         )
-        assert _children(conn, bogus) == []
+        assert not ok and "published_pr" in reason
+        assert not kb.complete_task(conn, tid, expected_run_id=run, metadata=metadata)
+        assert list(conn.iterdump()) == before
+        assert not github["requests"]
+        _review(conn, tid, run, published_pr=PR)
+        task = kb.get_task(conn, tid)
+        assert task is not None and task.completion_contract == PR
+        (coord,) = _children(conn, tid)
+        assert kb.complete_task(conn, tid, metadata={"accepted_sha": "a" * 40})
+        assert kb.complete_task(conn, coord)
+        child = kb.get_task(conn, coord)
+        assert child is not None and child.accepted_sha == "a" * 40
 
 
 @pytest.mark.parametrize("reviewer", [None, "Executor"])

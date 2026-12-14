@@ -1354,11 +1354,11 @@ def create_task(
     parents = tuple(p for p in parents if p)
     skills_list = _normalize_task_skills(skills)
 
-    from hermes_cli.kanban_review_ci import ci_identity, reuse_ci, ensure_coordinator
+    from hermes_cli.kanban_review_ci import ci_identity, reuse_ci, ensure_coordinator, record_ci_request
 
     ci = ci_identity(title, completion_contract, assignee, idempotency_key)
     if ci:
-        idempotency_key, assignee = ci
+        idempotency_key, assignee, manual_head = ci
 
     now = int(time.time())
 
@@ -1393,6 +1393,8 @@ def create_task(
                         conn, completion_contract, idempotency_key, parents, tenant
                     )
                     if existing:
+                        if manual_head:
+                            record_ci_request(conn, existing, completion_contract, manual_head)
                         return existing
                 # Project worktree: fresh dir under the repo + deterministic
                 # branch, instead of the random ``wt/<id>`` worker fallback.
@@ -1469,6 +1471,8 @@ def create_task(
                 _inherit_notify_subs(conn, task_id, parents, created_at=now)
                 if ci and assignee != "default":
                     ensure_coordinator(conn, task_id, completion_contract, tenant)
+                if ci and manual_head:
+                    record_ci_request(conn, task_id, completion_contract, manual_head)
             return task_id
         except sqlite3.IntegrityError:
             if attempt == 1:
@@ -3426,7 +3430,12 @@ def request_review(
                 implementer = arow["profile"] if arow else None
             if implementer is None and trow["assignee"] != reviewer:
                 implementer = trow["assignee"]
-            if isinstance(metadata, dict) and metadata.get("published_pr"):
+            if isinstance(metadata, dict) and "published_pr" in metadata:
+                from hermes_cli.kanban_pr_acceptance import _PR
+
+                publication = metadata["published_pr"]
+                if not isinstance(publication, str) or not _PR.fullmatch(publication):
+                    return _ret(False, "published_pr must be an exact GitHub PR URL")
                 if (
                     not reviewer
                     or not implementer

@@ -23,7 +23,7 @@ def get_task(conn, tid) -> kb.Task:
     return task
 
 
-def review(conn, title, pr=PR, head=A):
+def review(conn, title, pr=PR, head=A, reviewer="revisor"):
     task = kb.create_task(conn, title=title, assignee="executor")
     claimed = kb.claim_task(conn, task)
     assert claimed is not None
@@ -31,7 +31,7 @@ def review(conn, title, pr=PR, head=A):
     assert kb.request_review(
         conn,
         task,
-        reviewer="revisor",
+        reviewer=reviewer,
         expected_run_id=run,
         metadata={"published_pr": pr, "head_sha": head},
     )
@@ -79,7 +79,10 @@ def test_manual_and_automatic_requests_share_one_coordinator(github):  # noqa: F
         opinions = {}
         for role in ("revisor", "guardiao"):
             opinions[role] = kb.create_task(
-                conn, title=title, completion_contract=PR, assignee=role
+                conn,
+                title=f"{title} no head {A}",
+                completion_contract=PR,
+                assignee=role,
             )
             assert get_task(conn, opinions[role]).assignee == role
         assert len({coord, *opinions.values()}) == 3
@@ -107,6 +110,7 @@ def test_manual_and_automatic_requests_share_one_coordinator(github):  # noqa: F
         assert get_task(conn, coord).status == "todo"
         github.update(head=B)
         assert kb.complete_task(conn, parent)
+        assert get_task(conn, coord).status == "todo"
         assert not kb.complete_task(conn, coord)
         for role, tid in opinions.items():
             assert (
@@ -128,6 +132,65 @@ def test_manual_and_automatic_requests_share_one_coordinator(github):  # noqa: F
             ] == [A, B]
         assert kb.complete_task(conn, coord)
         assert get_task(conn, coord).accepted_sha == B
+
+
+def test_manual_opinion_cannot_follow_live_head_without_review(github):  # noqa: F811
+    with connect() as conn:
+        title = "[ci] PASSA final do PR #7"
+        parent = kb.create_task(
+            conn, title=title, completion_contract=PR, assignee="revisor"
+        )
+        coord = kb.create_task(conn, title=title, completion_contract=PR)
+        assert kb.complete_task(conn, parent, metadata={"accepted_sha": A})
+        github.update(head=B)
+        assert not kb.complete_task(conn, coord, metadata={"accepted_sha": B})
+        assert "Current-head opinions" in (
+            get_task(conn, coord).last_failure_error or ""
+        )
+        assert (
+            kb.create_task(conn, title=f"{title} no head {B}", completion_contract=PR)
+            == coord
+        )
+        assert kb.complete_task(conn, parent, metadata={"accepted_sha": B})
+        assert kb.complete_task(conn, coord)
+
+
+@pytest.mark.parametrize("requester", ["default", "revisor"])
+def test_manual_head_reopens_same_cards_without_approving(github, requester):  # noqa: F811
+    with connect() as conn:
+
+        def request(role, head):
+            return kb.create_task(
+                conn,
+                title=f"[ci] PASSA final do PR #7 no head {head}",
+                completion_contract=PR,
+                assignee=role,
+            )
+
+        cards = {role: request(role, A) for role in ("revisor", "default")}
+        parent, coord = cards["revisor"], cards["default"]
+        assert A in kb.list_comments(conn, parent)[-1].body
+        assert A in kb.list_comments(conn, coord)[-1].body
+        assert kb.complete_task(conn, parent, metadata={"accepted_sha": A})
+        assert kb.complete_task(conn, coord)
+        assert request(requester, A) == cards[requester]
+        assert all(get_task(conn, tid).status == "done" for tid in cards.values())
+        github.update(head=B)
+        assert request(requester, B) == cards[requester]
+        assert get_task(conn, coord).status == "todo"
+        assert get_task(conn, parent).status == "ready"
+        for tid in cards.values():
+            task = get_task(conn, tid)
+            assert task.accepted_sha == A and task.delivery_status == "invalidated"
+            assert B[:8] in task.title and B in kb.list_comments(conn, tid)[-1].body
+        assert not kb.complete_task(conn, parent)
+        assert not kb.complete_task(conn, parent, metadata={"accepted_sha": A})
+        assert kb.complete_task(conn, parent, metadata={"accepted_sha": B})
+        assert kb.complete_task(conn, coord)
+        assert get_task(conn, coord).accepted_sha == B
+        with pytest.raises(ValueError, match="head"):
+            request(requester, f"{A} or {B}")
+        assert get_task(conn, coord).status == "done"
 
 
 def test_direct_publication_is_bound_once_and_cannot_switch_pr(github):  # noqa: F811
@@ -235,6 +298,30 @@ def test_closed_pr_invalidates_done_verdict_without_rewriting_history(github):  
             A,
             "invalidated",
         )
+
+
+def test_automatic_opinion_must_cover_current_head_per_reviewer(github):  # noqa: F811
+    with connect() as conn:
+        first, coord = review(conn, "first", head=None)
+        assert kb.complete_task(conn, first, metadata={"accepted_sha": A})
+        github.update(head=B)
+        verdict = {"published_pr": PR, "accepted_sha": B}
+        assert not kb.complete_task(conn, coord, metadata=verdict)
+        assert "Current-head opinions" in (
+            get_task(conn, coord).last_failure_error or ""
+        )
+        assert get_task(conn, coord).accepted_sha is None
+
+        guard, again = review(conn, "guard", head=None, reviewer="guardiao")
+        assert again == coord
+        assert kb.complete_task(conn, guard, metadata={"accepted_sha": B})
+        assert not kb.complete_task(conn, coord, metadata=verdict)
+        second, again = review(conn, "second", head=None)
+        assert again == coord
+        assert kb.complete_task(conn, second, metadata={"accepted_sha": B})
+        assert kb.complete_task(conn, coord, metadata=verdict)
+        assert get_task(conn, first).accepted_sha == A
+        assert get_task(conn, coord).accepted_sha == B
 
 
 def test_identity_and_judged_sha_survive_new_requests(github):  # noqa: F811

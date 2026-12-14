@@ -32,9 +32,7 @@ def pr_key(url):
 
 
 def _title(number, head=None):
-    return f"[ci] PASSA final do PR #{number}" + (
-        f" no head {head[:8]}" if head else ""
-    )
+    return f"[ci] PASSA final do PR #{number}" + (f" no head {head}" if head else "")
 
 
 def ci_identity(title, contract, assignee, key):
@@ -50,9 +48,17 @@ def ci_identity(title, contract, assignee, key):
         return None
     if match and int(match[1]) != parts[1]:
         raise ValueError("PR number differs from completion_contract")
+    head = None
+    if match and re.search(r"\bno\s+head\b", title, re.I):
+        suffix = re.fullmatch(
+            r"\s+no\s+head\s+([0-9a-f]{40})", title[match.end() :], re.I
+        )
+        if not suffix:
+            raise ValueError("Expected one full commit SHA after 'no head'")
+        head = suffix[1].lower()
     if assignee in {"revisor", "guardiao"}:
-        return f"pr-opinion:{assignee}:{pr_key(contract)}", assignee
-    return pr_key(contract), "default"
+        return f"pr-opinion:{assignee}:{pr_key(contract)}", assignee, head
+    return pr_key(contract), "default", head
 
 
 def mark_verdict_stale(conn, task_id, *, pr, accepted_sha, head_sha, source):
@@ -152,6 +158,67 @@ def ensure_coordinator(conn, parent, pr, tenant):
     )
 
 
+def record_ci_request(conn, task_id, pr, head, *, child=None):
+    """Um pedido altera o alvo dos pareceres manuais, nunca o SHA julgado."""
+    from hermes_cli import kanban_db as kb
+
+    source = CREATED_BY if child else "kanban_create"
+    coord = (
+        child
+        or conn.execute(
+            "SELECT id FROM tasks WHERE idempotency_key=? AND status!='archived'",
+            (pr_key(pr),),
+        ).fetchone()[0]
+    )
+    payload = {"pr": pr, "head_sha": head, "from_task": task_id}
+    if child:
+        kb._append_event(conn, task_id, "pr_requested", payload)
+    opinions = conn.execute(
+        "SELECT p.id FROM task_links l JOIN tasks p ON l.parent_id=p.id "
+        "WHERE l.child_id=? AND p.idempotency_key LIKE 'pr-opinion:%' "
+        "AND p.completion_contract=? COLLATE NOCASE AND p.status!='archived'",
+        (coord, pr),
+    ).fetchall()
+    if head:
+        _invalidate_other_heads(conn, pr, head, source)
+    # Reabrir os pareceres antes de recalcular as dependências do coordenador.
+    for tid in [row[0] for row in opinions] + [coord]:
+        if head:
+            waiting = not kb._parents_satisfied(conn, tid)
+            conn.execute(
+                "UPDATE tasks SET status=?, completed_at=NULL WHERE id=? AND "
+                "((status='done' AND (delivery_status='invalidated' OR accepted_sha IS NULL OR ?)) "
+                "OR (status='ready' AND ?))",
+                ("todo" if waiting else "ready", tid, waiting, waiting),
+            )
+        conn.execute(
+            "UPDATE tasks SET title=? WHERE id=?", (_title(_pr_parts(pr)[1], head), tid)
+        )
+        kb.add_comment(
+            conn,
+            tid,
+            source,
+            f"Revisão de {task_id}: {pr}; head {head or 'não informado'}.",
+        )
+        kb._append_event(conn, tid, "pr_requested", payload)
+
+
+def _invalidate_other_heads(conn, pr, head, source):
+    for card in conn.execute(
+        "SELECT id, completion_contract, accepted_sha FROM tasks WHERE completion_contract=? "
+        "COLLATE NOCASE AND status!='archived' AND accepted_sha!=?",
+        (pr, head),
+    ).fetchall():
+        mark_verdict_stale(
+            conn,
+            card["id"],
+            pr=card["completion_contract"],
+            accepted_sha=card["accepted_sha"],
+            head_sha=head,
+            source=source,
+        )
+
+
 def spawn_ci_child(conn, task_id, metadata):
     """Vincula o pedido ao PR sem promover o SHA solicitado a SHA aprovado."""
     from hermes_cli import kanban_db as kb
@@ -175,38 +242,8 @@ def spawn_ci_child(conn, task_id, metadata):
     if contract == "local-only":
         kb._append_event(conn, task_id, "local_review_bound", {"pr": pr})
     conn.execute("UPDATE tasks SET completion_contract=? WHERE id=?", (pr, task_id))
-    if head:
-        for card in conn.execute(
-            "SELECT id, completion_contract, accepted_sha FROM tasks WHERE completion_contract=? "
-            "COLLATE NOCASE AND status!='archived' AND accepted_sha!=?",
-            (pr, head),
-        ).fetchall():
-            mark_verdict_stale(
-                conn,
-                card["id"],
-                pr=card["completion_contract"],
-                accepted_sha=card["accepted_sha"],
-                head_sha=head,
-                source=CREATED_BY,
-            )
     child = ensure_coordinator(conn, task_id, pr, row["tenant"])
-    if head:
-        conn.execute(
-            "UPDATE tasks SET title=? WHERE id=?", (_title(parts[1], head), child)
-        )
-    kb.add_comment(
-        conn,
-        child,
-        CREATED_BY,
-        f"Revisão de {task_id}: {pr}; head {head or 'não informado'}.",
-    )
-    for tid in (task_id, child):
-        kb._append_event(
-            conn,
-            tid,
-            "pr_requested",
-            {"pr": pr, "head_sha": head, "from_task": task_id},
-        )
+    record_ci_request(conn, task_id, pr, head, child=child)
     return child
 
 
