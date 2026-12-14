@@ -1,4 +1,5 @@
 """Persist acceptance with the same ownership snapshot as the terminal write."""
+
 from __future__ import annotations
 
 import json
@@ -11,7 +12,8 @@ def _snapshot(conn, task_id):
     row = conn.execute(
         "SELECT current_run_id, status, completion_contract, idempotency_key, "
         "(SELECT MAX(id) FROM task_events WHERE task_id=tasks.id AND kind='pr_requested') "
-        "FROM tasks WHERE id=?", (task_id,),
+        "FROM tasks WHERE id=?",
+        (task_id,),
     ).fetchone()
     return tuple(row) if row else None
 
@@ -26,40 +28,67 @@ def prepare_acceptance(conn, task_id, expected_run_id, metadata):
     match = _PR.fullmatch(published_pr) if isinstance(published_pr, str) else None
     if (not contract or contract == "local-only") and not published_pr:
         return None
-    if status not in {"running", "ready", "blocked", "review"} or (expected_run_id is not None and run_id != expected_run_id):
+    if status not in {"running", "ready", "blocked", "review"} or (
+        expected_run_id is not None and run_id != expected_run_id
+    ):
         return False
     # Publicação vinculada uma só vez, inclusive no fechamento sem request_review.
-    if match and (not contract or contract == "local-only" or contract.lower() == match[1].lower()):
+    if match and (
+        not contract or contract == "local-only" or contract.lower() == match[1].lower()
+    ):
         with write_txn(conn):
             if _snapshot(conn, task_id) != snapshot:
                 return False
-            conn.execute("UPDATE tasks SET completion_contract=? WHERE id=?", (published_pr, task_id))
+            conn.execute(
+                "UPDATE tasks SET completion_contract=? WHERE id=?",
+                (published_pr, task_id),
+            )
         contract = published_pr
         snapshot = (run_id, status, contract, key, request_id)
     if not contract or contract == "local-only":
         return False
     requested = None
     if request_id is not None:
-        payload = conn.execute("SELECT payload FROM task_events WHERE id=?", (request_id,)).fetchone()[0]
+        payload = conn.execute(
+            "SELECT payload FROM task_events WHERE id=?", (request_id,)
+        ).fetchone()[0]
         requested = json.loads(payload)["head_sha"]
     accepted = meta.get("accepted_sha")
-    if published_pr and isinstance(published_pr, str) and published_pr.lower() == contract.lower():
+    if (
+        published_pr
+        and isinstance(published_pr, str)
+        and published_pr.lower() == contract.lower()
+    ):
         published_pr = contract
     local_review = conn.execute(
         "SELECT 1 FROM task_events WHERE task_id=? AND kind='local_review_bound' "
-        "AND json_extract(payload,'$.pr')=? COLLATE NOCASE", (task_id, contract),
+        "AND json_extract(payload,'$.pr')=? COLLATE NOCASE",
+        (task_id, contract),
     ).fetchone()
     if local_review and (not published_pr or published_pr == contract):
         receipt = collect_review_head(contract)
     else:
         receipt = collect_acceptance(contract, published_pr, accepted_sha=accepted)
     head = receipt.get("head_sha")
-    if receipt["ok"] and (any(sha is not None and sha != head for sha in (
-        accepted, meta.get("head_sha"), requested,
-    )) or ((local_review or (key or "").startswith("pr-opinion:"))
-           and not (accepted or meta.get("head_sha") or requested))):
-        receipt.update(ok=False, classification="stale",
-                       detail="Review must name the exact current PR head.")
+    if receipt["ok"] and (
+        any(
+            sha is not None and sha != head
+            for sha in (
+                accepted,
+                meta.get("head_sha"),
+                requested,
+            )
+        )
+        or (
+            (local_review or (key or "").startswith("pr-opinion:"))
+            and not (accepted or meta.get("head_sha") or requested)
+        )
+    ):
+        receipt.update(
+            ok=False,
+            classification="stale",
+            detail="Review must name the exact current PR head.",
+        )
     if receipt["ok"]:
         receipt["accepted_sha"] = head
     return snapshot, receipt
@@ -68,6 +97,7 @@ def prepare_acceptance(conn, task_id, expected_run_id, metadata):
 def record_acceptance(conn, task_id, acceptance):
     """Called under complete_task's write_txn, before its terminal UPDATE."""
     from hermes_cli.kanban_db import _append_event
+
     snapshot, receipt = acceptance
     if _snapshot(conn, task_id) != snapshot:
         return False
@@ -79,9 +109,15 @@ def record_acceptance(conn, task_id, acceptance):
             "OR p.delivery_status='invalidated' OR p.status!='done') LIMIT 1",
             (task_id, receipt["head_sha"]),
         ).fetchone():
-            receipt.update(ok=False, classification="stale", detail="Current-head opinions required.")
+            receipt.update(
+                ok=False,
+                classification="stale",
+                detail="Current-head opinions required.",
+            )
     _append_event(conn, task_id, "pr_acceptance", receipt, run_id=snapshot[0])
     if not receipt["ok"]:
         detail = f"PR acceptance {receipt['classification']}: {receipt.get('detail', '')} {receipt['recovery']}"
-        conn.execute("UPDATE tasks SET last_failure_error=? WHERE id=?", (detail, task_id))
+        conn.execute(
+            "UPDATE tasks SET last_failure_error=? WHERE id=?", (detail, task_id)
+        )
     return receipt["ok"]

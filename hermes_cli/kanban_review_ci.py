@@ -3,6 +3,7 @@
 O vínculo é o contrato, nunca uma URL inferida do corpo. A revisão do miolo
 não espera os checks do filho; o coordenador mede o CI no head vivo.
 """
+
 from __future__ import annotations
 
 import json
@@ -31,7 +32,9 @@ def pr_key(url):
 
 
 def _title(number, head=None):
-    return f"[ci] PASSA final do PR #{number}" + (f" no head {head[:8]}" if head else "")
+    return f"[ci] PASSA final do PR #{number}" + (
+        f" no head {head[:8]}" if head else ""
+    )
 
 
 def ci_identity(title, contract, assignee, key):
@@ -62,9 +65,17 @@ def mark_verdict_stale(conn, task_id, *, pr, accepted_sha, head_sha, source):
     )
     if cur.rowcount != 1:
         return False
-    _append_event(conn, task_id, "verdict_stale", {
-        "pr": pr, "accepted_sha": accepted_sha, "head_sha": head_sha, "source": source,
-    })
+    _append_event(
+        conn,
+        task_id,
+        "verdict_stale",
+        {
+            "pr": pr,
+            "accepted_sha": accepted_sha,
+            "head_sha": head_sha,
+            "source": source,
+        },
+    )
     return True
 
 
@@ -93,17 +104,30 @@ def reuse_ci(conn, pr, key, parents, tenant):
             raise ValueError("CI dependency cycle")
         kb._link(conn, parent, tid)
     waiting = not kb._parents_satisfied(conn, tid)
-    reopen = status == "archived" or (status == "done" and (
-        waiting or row["delivery_status"] == "invalidated"))
+    reopen = status == "archived" or (
+        status == "done" and (waiting or row["delivery_status"] == "invalidated")
+    )
     if reopen or (status == "ready" and waiting):
-        conn.execute("UPDATE tasks SET status=?, completed_at=NULL WHERE id=?",
-                     ("todo" if waiting else "ready", tid))
+        conn.execute(
+            "UPDATE tasks SET status=?, completed_at=NULL WHERE id=?",
+            ("todo" if waiting else "ready", tid),
+        )
     if coordination:
-        conn.execute("UPDATE tasks SET assignee='default', idempotency_key=? WHERE id=?", (key, tid))
+        conn.execute(
+            "UPDATE tasks SET assignee='default', idempotency_key=? WHERE id=?",
+            (key, tid),
+        )
     else:
         ensure_coordinator(conn, tid, pr, tenant)
-    kb.add_comment(conn, tid, CREATED_BY, f"Novo pedido para {pr}; pais: {', '.join(parents) or 'nenhum'}.")
-    kb._append_event(conn, tid, "ci_card_updated", {"parents": list(parents), "reopened": reopen})
+    kb.add_comment(
+        conn,
+        tid,
+        CREATED_BY,
+        f"Novo pedido para {pr}; pais: {', '.join(parents) or 'nenhum'}.",
+    )
+    kb._append_event(
+        conn, tid, "ci_card_updated", {"parents": list(parents), "reopened": reopen}
+    )
     return tid
 
 
@@ -111,25 +135,35 @@ def ensure_coordinator(conn, parent, pr, tenant):
     from hermes_cli.kanban_db import create_task
 
     return create_task(
-        conn, title=_title(_pr_parts(pr)[1]), assignee="default", created_by=CREATED_BY,
-        body=(f"Coordene o CI de {pr}. Confira os pareceres dos pais no mesmo SHA. "
-              "Não assine pelos revisores. Meça os required no head vivo; conclua com "
-              "metadata.published_pr e metadata.accepted_sha. Não faça merge."),
-        completion_contract=pr, creator_task_id=parent, parents=(parent,),
-        workspace_kind="scratch", tenant=tenant,
+        conn,
+        title=_title(_pr_parts(pr)[1]),
+        assignee="default",
+        created_by=CREATED_BY,
+        body=(
+            f"Coordene o CI de {pr}. Confira os pareceres dos pais no mesmo SHA. "
+            "Não assine pelos revisores. Meça os required no head vivo; conclua com "
+            "metadata.published_pr e metadata.accepted_sha. Não faça merge."
+        ),
+        completion_contract=pr,
+        creator_task_id=parent,
+        parents=(parent,),
+        workspace_kind="scratch",
+        tenant=tenant,
     )
 
 
-def spawn_ci_child(conn, task_id, metadata, reviewer, implementer):
+def spawn_ci_child(conn, task_id, metadata):
     """Vincula o pedido ao PR sem promover o SHA solicitado a SHA aprovado."""
     from hermes_cli import kanban_db as kb
 
     pr = metadata.get("published_pr") if isinstance(metadata, dict) else None
     parts = _pr_parts(pr)
-    if not isinstance(pr, str) or not parts or not reviewer or reviewer == implementer:
+    if not isinstance(pr, str) or not parts:
         return None
-    row = conn.execute("SELECT completion_contract, tenant, idempotency_key FROM tasks WHERE id=?",
-                       (task_id,)).fetchone()
+    row = conn.execute(
+        "SELECT completion_contract, tenant, idempotency_key FROM tasks WHERE id=?",
+        (task_id,),
+    ).fetchone()
     contract = row["completion_contract"] or "local-only"
     if contract.lower() not in {"local-only", parts[0], pr.lower()}:
         raise ValueError("published_pr differs from completion_contract")
@@ -144,27 +178,49 @@ def spawn_ci_child(conn, task_id, metadata, reviewer, implementer):
     if head:
         for card in conn.execute(
             "SELECT id, completion_contract, accepted_sha FROM tasks WHERE completion_contract=? "
-            "COLLATE NOCASE AND status!='archived' AND accepted_sha!=?", (pr, head),
+            "COLLATE NOCASE AND status!='archived' AND accepted_sha!=?",
+            (pr, head),
         ).fetchall():
-            mark_verdict_stale(conn, card["id"], pr=card["completion_contract"],
-                               accepted_sha=card["accepted_sha"], head_sha=head, source=CREATED_BY)
+            mark_verdict_stale(
+                conn,
+                card["id"],
+                pr=card["completion_contract"],
+                accepted_sha=card["accepted_sha"],
+                head_sha=head,
+                source=CREATED_BY,
+            )
     child = ensure_coordinator(conn, task_id, pr, row["tenant"])
     if head:
-        conn.execute("UPDATE tasks SET title=? WHERE id=?", (_title(parts[1], head), child))
-    kb.add_comment(conn, child, CREATED_BY, f"Revisão de {task_id}: {pr}; head {head or 'não informado'}.")
+        conn.execute(
+            "UPDATE tasks SET title=? WHERE id=?", (_title(parts[1], head), child)
+        )
+    kb.add_comment(
+        conn,
+        child,
+        CREATED_BY,
+        f"Revisão de {task_id}: {pr}; head {head or 'não informado'}.",
+    )
     for tid in (task_id, child):
-        kb._append_event(conn, tid, "pr_requested", {"pr": pr, "head_sha": head, "from_task": task_id})
+        kb._append_event(
+            conn,
+            tid,
+            "pr_requested",
+            {"pr": pr, "head_sha": head, "from_task": task_id},
+        )
     return child
 
 
 def _graphql_pr_states(repo, numbers, *, want_open):
     owner, name = repo.split("/")
     aliases = " ".join(
-        f"pr{n}: pullRequest(number:{n}){{number url state headRefOid}}" for n in numbers
+        f"pr{n}: pullRequest(number:{n}){{number url state headRefOid}}"
+        for n in numbers
     )
-    query = ("{rateLimit{cost remaining resetAt} repository(owner:%s,name:%s){%s "
-             "open:pullRequests(states:OPEN,first:100){totalCount nodes{number url headRefOid}}}}"
-             % (json.dumps(owner), json.dumps(name), aliases))
+    query = (
+        "{rateLimit{cost remaining resetAt} repository(owner:%s,name:%s){%s "
+        "open:pullRequests(states:OPEN,first:100){totalCount nodes{number url headRefOid}}}}"
+        % (json.dumps(owner), json.dumps(name), aliases)
+    )
     data = _api("graphql", query=query)["data"]
     return data["repository"], data["rateLimit"]
 
@@ -173,17 +229,28 @@ def _validate_pr_node(repo, node, number=None):
     if not isinstance(node, dict):
         raise ValueError("missing PR evidence")
     n = node.get("number")
-    if (type(n) is not int or n <= 0 or (number is not None and number != n)
-            or _pr_parts(node.get("url")) != (repo, n)
-            or not isinstance(node.get("headRefOid"), str) or not _SHA.fullmatch(node["headRefOid"])
-            or (number is not None and node.get("state") not in {"OPEN", "MERGED", "CLOSED"})):
+    if (
+        type(n) is not int
+        or n <= 0
+        or (number is not None and number != n)
+        or _pr_parts(node.get("url")) != (repo, n)
+        or not isinstance(node.get("headRefOid"), str)
+        or not _SHA.fullmatch(node["headRefOid"])
+        or (
+            number is not None and node.get("state") not in {"OPEN", "MERGED", "CLOSED"}
+        )
+    ):
         raise ValueError("invalid PR evidence")
 
 
 def _validated_states(repo, repository, numbers):
     listing = repository["open"]
     nodes = listing["nodes"]
-    if not isinstance(nodes, list) or type(listing["totalCount"]) is not int or listing["totalCount"] != len(nodes):
+    if (
+        not isinstance(nodes, list)
+        or type(listing["totalCount"]) is not int
+        or listing["totalCount"] != len(nodes)
+    ):
         raise ValueError("incomplete open PR listing")
     states = {}
     for node in nodes:
@@ -232,35 +299,63 @@ def _reconcile_card(conn, card, state, report, apply):
         stale = dict(base, accepted_sha=accepted, head_sha=head)
         if apply:
             with write_txn(conn):
-                stale["applied"] = mark_verdict_stale(conn, tid, pr=pr, accepted_sha=accepted,
-                                                     head_sha=head, source=RECONCILER)
+                stale["applied"] = mark_verdict_stale(
+                    conn,
+                    tid,
+                    pr=pr,
+                    accepted_sha=accepted,
+                    head_sha=head,
+                    source=RECONCILER,
+                )
         report["stale_verdicts"].append(stale)
     if state["state"] != "OPEN" and status != "done":
         action = "archive" if status in _ARCHIVABLE else "skip_" + status
         closed = dict(base, pr_state=state["state"], action=action)
         if apply and action == "archive":
             reason = f"PR {pr} {state['state']}; arquivado pelo reconciliador (antes: {status})."
-            closed["applied"] = archive_task(conn, tid, reason=reason, expected_pr=(pr, status))
+            closed["applied"] = archive_task(
+                conn, tid, reason=reason, expected_pr=(pr, status)
+            )
         report["closed_pr_cards"].append(closed)
 
 
-def reconcile_prs(conn: sqlite3.Connection, *, apply: bool = False,
-                  repos: Optional[Iterable[str]] = None, rate_floor: int = RATE_FLOOR, fetch=None):
+def reconcile_prs(
+    conn: sqlite3.Connection,
+    *,
+    apply: bool = False,
+    repos: Optional[Iterable[str]] = None,
+    rate_floor: int = RATE_FLOOR,
+    fetch=None,
+):
     """Uma consulta por repo. Recusa o lote incompleto em vez de inferir fechamento."""
     fetch = fetch or _graphql_pr_states
-    report = {"mode": "apply" if apply else "report", "repos": [], "closed_pr_cards": [],
-              "stale_verdicts": [], "open_prs_without_card": [], "errors": []}
+    report = {
+        "mode": "apply" if apply else "report",
+        "repos": [],
+        "closed_pr_cards": [],
+        "stale_verdicts": [],
+        "open_prs_without_card": [],
+        "errors": [],
+    }
     remaining = None
     for repo, cards in sorted(_targets(conn, repos).items()):
         stats = {"repo": repo, "calls": 0}
         report["repos"].append(stats)
         if remaining is not None and remaining < rate_floor:
-            report["errors"].append({"repo": repo, "error": "rate_floor", "detail": "Quota reserve reached"})
+            report["errors"].append({
+                "repo": repo,
+                "error": "rate_floor",
+                "detail": "Quota reserve reached",
+            })
             continue
         # Done não cobre a pendência de um PR aberto. Se ainda tem parecer,
         # compare também o último head de PR fechado depois desse parecer.
         live = {n for n, c in cards if c["status"] != "done"}
-        observed = live | {n for n, c in cards if c["accepted_sha"] and c["delivery_status"] != "invalidated"}
+        observed = live | {
+            n
+            for n, c in cards
+            if c["accepted_sha"] and c["delivery_status"] != "invalidated"
+        }
         try:
             if len(observed) > 100:
                 raise ValueError("too many linked PRs for one bounded query")
@@ -276,8 +371,11 @@ def reconcile_prs(conn: sqlite3.Connection, *, apply: bool = False,
             states, nodes = _validated_states(repo, repository, observed)
         except Exception as exc:
             # Não publicar stderr do gh nem decidir parcialmente sobre o repo.
-            report["errors"].append({"repo": repo, "error": type(exc).__name__,
-                                     "detail": "GitHub state unavailable; nothing decided for this repo"})
+            report["errors"].append({
+                "repo": repo,
+                "error": type(exc).__name__,
+                "detail": "GitHub state unavailable; nothing decided for this repo",
+            })
             continue
         stats["open_total"] = len(nodes)
         for n, card in cards:
@@ -285,6 +383,10 @@ def reconcile_prs(conn: sqlite3.Connection, *, apply: bool = False,
                 _reconcile_card(conn, card, states[n], report, apply)
         for node in nodes:
             if node["number"] not in live:
-                report["open_prs_without_card"].append({"repo": repo, "number": node["number"],
-                    "url": node["url"], "head_sha": node["headRefOid"]})
+                report["open_prs_without_card"].append({
+                    "repo": repo,
+                    "number": node["number"],
+                    "url": node["url"],
+                    "head_sha": node["headRefOid"],
+                })
     return report

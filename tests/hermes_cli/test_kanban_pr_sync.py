@@ -2,6 +2,7 @@
 
 SQLite real; fixtures de GitHub somente neste modulo de teste.
 """
+
 import argparse
 import json
 
@@ -27,9 +28,16 @@ def review(conn, title, pr=PR, head=A):
     claimed = kb.claim_task(conn, task)
     assert claimed is not None
     run = claimed.current_run_id
-    assert kb.request_review(conn, task, reviewer="revisor", expected_run_id=run,
-                             metadata={"published_pr": pr, "head_sha": head})
-    child = conn.execute("SELECT child_id FROM task_links WHERE parent_id=?", (task,)).fetchone()[0]
+    assert kb.request_review(
+        conn,
+        task,
+        reviewer="revisor",
+        expected_run_id=run,
+        metadata={"published_pr": pr, "head_sha": head},
+    )
+    child = conn.execute(
+        "SELECT child_id FROM task_links WHERE parent_id=?", (task,)
+    ).fetchone()[0]
     return task, child
 
 
@@ -43,8 +51,13 @@ def test_manual_and_automatic_requests_share_one_coordinator(github):  # noqa: F
     def manual(i):
         with connect() as conn:
             barrier.wait(timeout=10)
-            return kb.create_task(conn, title=title, completion_contract=PR,
-                                  assignee="default", idempotency_key=f"request-{i}")
+            return kb.create_task(
+                conn,
+                title=title,
+                completion_contract=PR,
+                assignee="default",
+                idempotency_key=f"request-{i}",
+            )
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         ids = set(pool.map(manual, range(4)))
@@ -54,20 +67,35 @@ def test_manual_and_automatic_requests_share_one_coordinator(github):  # noqa: F
         with pytest.raises(ValueError, match="completion_contract"):
             kb.create_task(conn, title=title, assignee="guardiao")
         with pytest.raises(ValueError, match="number"):
-            kb.create_task(conn, title=title, completion_contract=PR.replace("/7", "/8"))
-        assert kb.create_task(conn, title=title, completion_contract=PR.replace("acme", "Acme")) == coord
+            kb.create_task(
+                conn, title=title, completion_contract=PR.replace("/7", "/8")
+            )
+        assert (
+            kb.create_task(
+                conn, title=title, completion_contract=PR.replace("acme", "Acme")
+            )
+            == coord
+        )
         opinions = {}
         for role in ("revisor", "guardiao"):
-            opinions[role] = kb.create_task(conn, title=title, completion_contract=PR, assignee=role)
+            opinions[role] = kb.create_task(
+                conn, title=title, completion_contract=PR, assignee=role
+            )
             assert get_task(conn, opinions[role]).assignee == role
         assert len({coord, *opinions.values()}) == 3
-        assert set(opinions.values()) == {row[0] for row in conn.execute(
-            "SELECT parent_id FROM task_links WHERE child_id=?", (coord,))}
+        assert set(opinions.values()) == {
+            row[0]
+            for row in conn.execute(
+                "SELECT parent_id FROM task_links WHERE child_id=?", (coord,)
+            )
+        }
         assert get_task(conn, coord).assignee == "default"
         assert not kb.complete_task(conn, coord)
         for role, tid in opinions.items():
             assert not kb.complete_task(conn, tid, metadata={"head_sha": B})
-            assert kb.complete_task(conn, tid, summary=role, metadata={"accepted_sha": A})
+            assert kb.complete_task(
+                conn, tid, summary=role, metadata={"accepted_sha": A}
+            )
             assert get_task(conn, tid).accepted_sha == A
         assert kb.complete_task(conn, coord)
         parent, again = review(conn, "new request", head=B)
@@ -81,13 +109,23 @@ def test_manual_and_automatic_requests_share_one_coordinator(github):  # noqa: F
         assert kb.complete_task(conn, parent)
         assert not kb.complete_task(conn, coord)
         for role, tid in opinions.items():
-            assert kb.create_task(conn, title=title, completion_contract=PR, assignee=role) == tid
+            assert (
+                kb.create_task(conn, title=title, completion_contract=PR, assignee=role)
+                == tid
+            )
             assert not kb.complete_task(conn, tid)
-            assert kb.complete_task(conn, tid, summary=role, metadata={"accepted_sha": B})
+            assert kb.complete_task(
+                conn, tid, summary=role, metadata={"accepted_sha": B}
+            )
             assert get_task(conn, tid).accepted_sha == B
-            assert [json.loads(r[0])["head_sha"] for r in conn.execute(
-                "SELECT payload FROM task_events WHERE task_id=? AND kind='pr_acceptance' "
-                "AND json_extract(payload,'$.ok')=1 ORDER BY id", (tid,))] == [A, B]
+            assert [
+                json.loads(r[0])["head_sha"]
+                for r in conn.execute(
+                    "SELECT payload FROM task_events WHERE task_id=? AND kind='pr_acceptance' "
+                    "AND json_extract(payload,'$.ok')=1 ORDER BY id",
+                    (tid,),
+                )
+            ] == [A, B]
         assert kb.complete_task(conn, coord)
         assert get_task(conn, coord).accepted_sha == B
 
@@ -95,9 +133,13 @@ def test_manual_and_automatic_requests_share_one_coordinator(github):  # noqa: F
 def test_direct_publication_is_bound_once_and_cannot_switch_pr(github):  # noqa: F811
     with connect() as conn:
         tid = kb.create_task(conn, title="publish")
-        assert not kb.complete_task(conn, tid, metadata={"published_pr": PR, "accepted_sha": A[:8]})
+        assert not kb.complete_task(
+            conn, tid, metadata={"published_pr": PR, "accepted_sha": A[:8]}
+        )
         assert get_task(conn, tid).completion_contract == PR
-        assert not kb.complete_task(conn, tid, metadata={"published_pr": PR.replace("/7", "/8")})
+        assert not kb.complete_task(
+            conn, tid, metadata={"published_pr": PR.replace("/7", "/8")}
+        )
         assert get_task(conn, tid).accepted_sha is None
         assert kb.complete_task(conn, tid, metadata={"published_pr": PR})
         assert get_task(conn, tid).accepted_sha == A
@@ -114,17 +156,29 @@ def test_review_contract_guard_and_archived_reuse(github):  # noqa: F811
         assert get_task(conn, cid).status == "ready"
         with pytest.raises(ValueError, match="cycle"):
             kb.create_task(conn, title=title, completion_contract=PR, parents=[cid])
-        tid = kb.create_task(conn, title="impl", assignee="executor", completion_contract=PR)
+        tid = kb.create_task(
+            conn, title="impl", assignee="executor", completion_contract=PR
+        )
         claimed = kb.claim_task(conn, tid)
         assert claimed is not None
         run = claimed.current_run_id
         for pr, head in [(PR.replace("/7", "/8"), A), (PR, A[:8])]:
             with pytest.raises(ValueError):
-                kb.request_review(conn, tid, reviewer="revisor", expected_run_id=run,
-                                  metadata={"published_pr": pr, "head_sha": head})
+                kb.request_review(
+                    conn,
+                    tid,
+                    reviewer="revisor",
+                    expected_run_id=run,
+                    metadata={"published_pr": pr, "head_sha": head},
+                )
             assert get_task(conn, tid).status == "running"
-        assert kb.request_review(conn, tid, reviewer="revisor", expected_run_id=run,
-                                 metadata={"published_pr": PR, "head_sha": A})
+        assert kb.request_review(
+            conn,
+            tid,
+            reviewer="revisor",
+            expected_run_id=run,
+            metadata={"published_pr": PR, "head_sha": A},
+        )
         github.update(conclusion="failure")
         assert not kb.complete_task(conn, tid)
         github.update(conclusion="success")
@@ -141,7 +195,10 @@ def test_quota_stops_next_repo_and_done_is_not_open(github):  # noqa: F811
             calls.append(repo)
             assert numbers == [7]
             node = {"number": 7, "url": PR, "headRefOid": B}
-            return {"pr7": dict(node, state="OPEN"), "open": {"totalCount": 1, "nodes": [node]}}, {"remaining": 0}
+            return {
+                "pr7": dict(node, state="OPEN"),
+                "open": {"totalCount": 1, "nodes": [node]},
+            }, {"remaining": 0}
 
         repos = ["acme/repo", "Acme/Repo", "other/repo"]
         report = ci.reconcile_prs(conn, apply=True, repos=repos, fetch=fetch)
@@ -164,14 +221,20 @@ def test_closed_pr_invalidates_done_verdict_without_rewriting_history(github):  
         assert kb.complete_task(conn, done)
 
         def fetch(repo, numbers, *, want_open):
-            return {"pr7": {"number": 7, "url": PR, "state": "MERGED", "headRefOid": B},
-                    "open": {"nodes": [], "totalCount": 0}}, {"remaining": 4800}
+            return {
+                "pr7": {"number": 7, "url": PR, "state": "MERGED", "headRefOid": B},
+                "open": {"nodes": [], "totalCount": 0},
+            }, {"remaining": 4800}
 
         report = ci.reconcile_prs(conn, apply=True, fetch=fetch)
         assert not report["errors"] and not report["closed_pr_cards"]
         assert [r["task_id"] for r in report["stale_verdicts"]] == [done]
         task = get_task(conn, done)
-        assert (task.status, task.accepted_sha, task.delivery_status) == ("done", A, "invalidated")
+        assert (task.status, task.accepted_sha, task.delivery_status) == (
+            "done",
+            A,
+            "invalidated",
+        )
 
 
 def test_identity_and_judged_sha_survive_new_requests(github):  # noqa: F811
@@ -188,7 +251,9 @@ def test_identity_and_judged_sha_survive_new_requests(github):  # noqa: F811
         github.update(head=B)
         assert kb.complete_task(conn, second)
         assert get_task(conn, child).status == "ready"
-        _, sibling = review(conn, "other repo", pr=PR.replace("acme/repo", "acme/other"))
+        _, sibling = review(
+            conn, "other repo", pr=PR.replace("acme/repo", "acme/other")
+        )
         assert sibling != child
         _, other_number = review(conn, "other number", pr=PR.replace("/7", "/8"))
         assert other_number != child
@@ -197,7 +262,9 @@ def test_identity_and_judged_sha_survive_new_requests(github):  # noqa: F811
         assert not kb.complete_task(conn, child, metadata={"published_pr": PR})
         assert get_task(conn, child).accepted_sha is None
         github.update(conclusion="success")
-        assert not kb.complete_task(conn, child, metadata={"published_pr": PR, "accepted_sha": A})
+        assert not kb.complete_task(
+            conn, child, metadata={"published_pr": PR, "accepted_sha": A}
+        )
         assert get_task(conn, child).status != "done"
         assert kb.complete_task(conn, child, metadata={"published_pr": PR})
         assert get_task(conn, child).accepted_sha == B
@@ -221,18 +288,27 @@ def test_archive_preserves_managed_files_and_skips_races(github, tmp_path, monke
     proof = folder / "proof"
     proof.write_text(A)
     with connect() as conn:
-        closed = kb.create_task(conn, title="closed", completion_contract=PR, workspace_path=str(folder))
+        closed = kb.create_task(
+            conn, title="closed", completion_contract=PR, workspace_path=str(folder)
+        )
         moved = kb.create_task(conn, title="moved", completion_contract=PR)
         active = kb.create_task(conn, title="active", completion_contract=PR)
-        waiting = kb.create_task(conn, title="child", completion_contract=PR, parents=[closed])
+        waiting = kb.create_task(
+            conn, title="child", completion_contract=PR, parents=[closed]
+        )
 
         def fetch(repo, numbers, *, want_open):
             with connect() as rival:
                 with write_txn(rival):
-                    rival.execute("UPDATE tasks SET completion_contract='local-only' WHERE id=?", (moved,))
+                    rival.execute(
+                        "UPDATE tasks SET completion_contract='local-only' WHERE id=?",
+                        (moved,),
+                    )
                 assert kb.claim_task(rival, active)
-            return {"pr7": {"number": 7, "url": PR, "state": "CLOSED", "headRefOid": A},
-                    "open": {"nodes": [], "totalCount": 0}}, {"remaining": 4900}
+            return {
+                "pr7": {"number": 7, "url": PR, "state": "CLOSED", "headRefOid": A},
+                "open": {"nodes": [], "totalCount": 0},
+            }, {"remaining": 4900}
 
         report = ci.reconcile_prs(conn, apply=True, fetch=fetch)
         assert not report["errors"]
@@ -246,24 +322,48 @@ def test_archive_preserves_managed_files_and_skips_races(github, tmp_path, monke
 def test_reconcile_readonly_apply_and_races(github, monkeypatch, capsys):  # noqa: F811
     from hermes_cli import kanban
     from agent import delegation_context
+
     with connect() as conn:
         merged = kb.create_task(conn, title="merge", completion_contract=PR)
-        closed = kb.create_task(conn, title="close", completion_contract=PR.replace("/7", "/8"))
-        stale = kb.create_task(conn, title="stale", completion_contract=PR.replace("/7", "/9"))
-        same = kb.create_task(conn, title="same", completion_contract=PR.replace("/7", "/10"))
+        closed = kb.create_task(
+            conn, title="close", completion_contract=PR.replace("/7", "/8")
+        )
+        stale = kb.create_task(
+            conn, title="stale", completion_contract=PR.replace("/7", "/9")
+        )
+        same = kb.create_task(
+            conn, title="same", completion_contract=PR.replace("/7", "/10")
+        )
         unbound = kb.create_task(conn, title=PR, body=PR)
         with write_txn(conn):
-            conn.execute("UPDATE tasks SET accepted_sha=? WHERE id IN (?, ?)", (A, stale, same))
+            conn.execute(
+                "UPDATE tasks SET accepted_sha=? WHERE id IN (?, ?)", (A, stale, same)
+            )
         calls = []
 
         def fetch(repo, numbers, *, want_open):
             calls.append((repo, numbers, want_open))
             states = {7: "MERGED", 8: "CLOSED", 9: "OPEN", 10: "OPEN"}
-            result = {f"pr{n}": {"number": n, "url": PR.rsplit("/", 1)[0] + f"/{n}",
-                       "state": states[n], "headRefOid": B if n == 9 else A} for n in numbers}
-            result["open"] = {"totalCount": 3, "nodes": [
-                {"number": n, "url": PR.rsplit("/", 1)[0] + f"/{n}", "headRefOid": B if n == 9 else A}
-                for n in (9, 10, 11)]}
+            result = {
+                f"pr{n}": {
+                    "number": n,
+                    "url": PR.rsplit("/", 1)[0] + f"/{n}",
+                    "state": states[n],
+                    "headRefOid": B if n == 9 else A,
+                }
+                for n in numbers
+            }
+            result["open"] = {
+                "totalCount": 3,
+                "nodes": [
+                    {
+                        "number": n,
+                        "url": PR.rsplit("/", 1)[0] + f"/{n}",
+                        "headRefOid": B if n == 9 else A,
+                    }
+                    for n in (9, 10, 11)
+                ],
+            }
             return result, {"remaining": 4999, "cost": 1}
 
         before = list(conn.iterdump())
@@ -275,7 +375,9 @@ def test_reconcile_readonly_apply_and_races(github, monkeypatch, capsys):  # noq
         assert [r["number"] for r in report["open_prs_without_card"]] == [11]
         # A superficie do operador tambem abre mode=ro e nao chama init_db.
         monkeypatch.setattr(ci, "_graphql_pr_states", fetch)
-        monkeypatch.setattr(kb, "init_db", lambda: pytest.fail("read-only called init_db"))
+        monkeypatch.setattr(
+            kb, "init_db", lambda: pytest.fail("read-only called init_db")
+        )
         parser = argparse.ArgumentParser()
         kanban.build_parser(parser.add_subparsers())
         argv = ["kanban", "reconcile-prs", "--json"]
@@ -285,45 +387,69 @@ def test_reconcile_readonly_apply_and_races(github, monkeypatch, capsys):  # noq
             assert kanban.kanban_command(parser.parse_args(argv)) == 0
         assert json.loads(capsys.readouterr().out)["mode"] == "report"
         with monkeypatch.context() as m:
-            m.setattr(ci, "_graphql_pr_states", lambda *a, **kw: ({}, {"remaining": 4000}))
+            m.setattr(
+                ci, "_graphql_pr_states", lambda *a, **kw: ({}, {"remaining": 4000})
+            )
             assert kanban.kanban_command(parser.parse_args(argv)) == 2
             assert json.loads(capsys.readouterr().out)["errors"]
         assert list(conn.iterdump()) == before
 
         report = ci.reconcile_prs(conn, fetch=fetch, apply=True)
         assert not report["errors"]
-        assert get_task(conn, merged).status == get_task(conn, closed).status == "archived"
+        assert (
+            get_task(conn, merged).status == get_task(conn, closed).status == "archived"
+        )
         assert get_task(conn, stale).delivery_status == "invalidated"
         assert get_task(conn, stale).accepted_sha == A
         assert get_task(conn, same).delivery_status != "invalidated"
         assert get_task(conn, unbound).status != "archived"
         for task in (merged, closed):
             assert kb.list_comments(conn, task)
-            assert json.loads(conn.execute("SELECT payload FROM task_events WHERE task_id=? AND kind='archived'",
-                                           (task,)).fetchone()[0])["reason"]
+            assert json.loads(
+                conn.execute(
+                    "SELECT payload FROM task_events WHERE task_id=? AND kind='archived'",
+                    (task,),
+                ).fetchone()[0]
+            )["reason"]
         # Repetir nao acrescenta eventos nem comentarios.
         after = list(conn.iterdump())
         ci.reconcile_prs(conn, fetch=fetch, apply=True)
         assert list(conn.iterdump()) == after
 
-        raced = kb.create_task(conn, title="race", completion_contract=PR.replace("/7", "/9"))
+        raced = kb.create_task(
+            conn, title="race", completion_contract=PR.replace("/7", "/9")
+        )
         with write_txn(conn):
             conn.execute("UPDATE tasks SET accepted_sha=? WHERE id=?", (A, raced))
+
         def race(repo, numbers, *, want_open):
             with write_txn(conn):
                 conn.execute("UPDATE tasks SET accepted_sha=? WHERE id=?", (B, raced))
             return fetch(repo, numbers, want_open=want_open)
+
         ci.reconcile_prs(conn, fetch=race, apply=True)
         assert get_task(conn, raced).delivery_status != "invalidated"
 
 
-@pytest.mark.parametrize("fault", ["network", "missing_head", "wrong_pr", "missing_pr", "low_rate", "partial", "conflict"])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "network",
+        "missing_head",
+        "wrong_pr",
+        "missing_pr",
+        "low_rate",
+        "partial",
+        "conflict",
+    ],
+)
 def test_reconcile_bad_evidence_never_changes_board(github, fault):  # noqa: F811
     with connect() as conn:
         task = kb.create_task(conn, title="bound", completion_contract=PR)
         with write_txn(conn):
             conn.execute("UPDATE tasks SET accepted_sha=? WHERE id=?", (A, task))
         calls = []
+
         def fetch(repo, numbers, *, want_open):
             calls.append(repo)
             if fault == "network":
@@ -333,10 +459,19 @@ def test_reconcile_bad_evidence_never_changes_board(github, fault):  # noqa: F81
                 node["headRefOid"] = None
             if fault == "wrong_pr":
                 node["url"] = PR.replace("/7", "/8")
-            listed = {"number": 7, "url": PR, "headRefOid": A if fault == "conflict" else B}
-            return {"pr7": None if fault == "missing_pr" else node,
-                    "open": {"nodes": [listed], "totalCount": 2 if fault == "partial" else 1}}, {
-                        "remaining": 0 if fault == "low_rate" else 4999}
+            listed = {
+                "number": 7,
+                "url": PR,
+                "headRefOid": A if fault == "conflict" else B,
+            }
+            return {
+                "pr7": None if fault == "missing_pr" else node,
+                "open": {
+                    "nodes": [listed],
+                    "totalCount": 2 if fault == "partial" else 1,
+                },
+            }, {"remaining": 0 if fault == "low_rate" else 4999}
+
         before = list(conn.iterdump())
         report = ci.reconcile_prs(conn, fetch=fetch, apply=True)
         assert list(conn.iterdump()) == before

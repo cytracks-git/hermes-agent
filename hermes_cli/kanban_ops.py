@@ -361,13 +361,19 @@ def _cmd_reconcile_prs(args: argparse.Namespace) -> int:
     if getattr(args, "json", False):
         _print_json(report, ascii=True)
     else:
-        print(f"PR reconciliation ({report['mode']}): {len(report['repos'])} repos, "
-              f"{sum(r['calls'] for r in report['repos'])} GitHub calls in {report['elapsed_seconds']}s")
+        print(
+            f"PR reconciliation ({report['mode']}): {len(report['repos'])} repos, "
+            f"{sum(r['calls'] for r in report['repos'])} GitHub calls in {report['elapsed_seconds']}s"
+        )
         for item in report["closed_pr_cards"]:
-            print(f"  {item['task_id']} {item['pr_state']} {item['pr']}: {item['action']}"
-                  + (" (applied)" if item["applied"] else ""))
+            print(
+                f"  {item['task_id']} {item['pr_state']} {item['pr']}: {item['action']}"
+                + (" (applied)" if item["applied"] else "")
+            )
         for item in report["stale_verdicts"]:
-            print(f"  {item['task_id']} stale: {item['accepted_sha']} != {item['head_sha']}")
+            print(
+                f"  {item['task_id']} stale: {item['accepted_sha']} != {item['head_sha']}"
+            )
         for item in report["open_prs_without_card"]:
             print(f"  Pending card: {item['url']}")
         for item in report["errors"]:

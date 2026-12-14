@@ -2,7 +2,10 @@
 completion is the PR's exact-head CI, so CI waits never sit on (and never
 block-loop) the implementation card. Real SQLite + local GitHub HTTP contract.
 """
+
 import json
+
+import pytest
 
 from hermes_cli import kanban_db as kb
 from hermes_cli.kanban_db_connect import connect
@@ -12,12 +15,23 @@ PR = "https://github.com/acme/repo/pull/7"
 
 
 def _children(conn, tid):
-    return [r[0] for r in conn.execute("SELECT child_id FROM task_links WHERE parent_id=?", (tid,))]
+    return [
+        r[0]
+        for r in conn.execute(
+            "SELECT child_id FROM task_links WHERE parent_id=?", (tid,)
+        )
+    ]
 
 
 def _review(conn, tid, run_id, **metadata):
-    assert kb.request_review(conn, tid, summary="done", metadata=metadata or None,
-                             reviewer="revisor", expected_run_id=run_id)
+    assert kb.request_review(
+        conn,
+        tid,
+        summary="done",
+        metadata=metadata or None,
+        reviewer="revisor",
+        expected_run_id=run_id,
+    )
 
 
 def test_review_with_published_pr_spawns_ci_child_gated_on_latest_exact_head(github):  # noqa: F811
@@ -36,17 +50,30 @@ def test_review_with_published_pr_spawns_ci_child_gated_on_latest_exact_head(git
         assert child.completion_contract == PR
         assert child.status == "todo"  # waits for the implementation review
         assert sha[:8] in child.title and child.title.startswith("[ci]")
-        payload = json.loads(conn.execute(
-            "SELECT payload FROM task_events WHERE task_id=? AND kind='review_requested'",
-            (tid,)).fetchone()[0])
+        payload = json.loads(
+            conn.execute(
+                "SELECT payload FROM task_events WHERE task_id=? AND kind='review_requested'",
+                (tid,),
+            ).fetchone()[0]
+        )
         assert payload["ci_child"] == child_id
 
         # Re-review after changes reuses the same CI card (no fan-out per round).
         review_run = kb.claim_review_task(conn, tid).current_run_id
-        assert kb.request_changes(conn, tid, reason="fix", expected_run_id=review_run)[0]
+        assert kb.request_changes(conn, tid, reason="fix", expected_run_id=review_run)[
+            0
+        ]
         run = kb.claim_task(conn, tid).current_run_id
-        _review(conn, tid, run, published_pr=PR, head_sha="c" * 40)
+        assert kb.request_review(
+            conn,
+            tid,
+            expected_run_id=run,
+            metadata={"published_pr": PR, "head_sha": "c" * 40},
+        )
+        resumed = kb.get_task(conn, tid)
+        assert resumed is not None and resumed.assignee == "revisor"
         assert _children(conn, tid) == [child_id]
+        assert "c" * 40 in kb.list_comments(conn, child_id)[-1].body
 
         assert not kb.complete_task(conn, tid, summary="miolo no head superado")
         github.update(head="c" * 40, conclusion="pending")
@@ -61,27 +88,66 @@ def test_review_with_published_pr_spawns_ci_child_gated_on_latest_exact_head(git
         github.update(conclusion="success", head=sha, stale=True)
         assert not kb.complete_task(conn, child_id, metadata={"published_pr": PR})
         github.pop("stale")
-        github.update(conclusion="cancelled", extra_runs=[{"id": 41, "conclusion": "success"}])
+        github.update(
+            conclusion="cancelled", extra_runs=[{"id": 41, "conclusion": "success"}]
+        )
         assert not kb.complete_task(conn, child_id, metadata={"published_pr": PR})
         assert kb.get_task(conn, child_id).status != "done"
         # Positive control: latest run success over a superseded cancelled one.
-        github.update(conclusion="success", extra_runs=[{"id": 41, "conclusion": "cancelled"}])
+        github.update(
+            conclusion="success", extra_runs=[{"id": 41, "conclusion": "cancelled"}]
+        )
         assert kb.complete_task(conn, child_id, metadata={"published_pr": PR})
         assert kb.get_task(conn, child_id).status == "done"
 
 
-def test_review_without_pr_or_routed_to_author_spawns_no_ci_child(github):  # noqa: F811
+def test_review_without_valid_pr_spawns_no_ci_child(github):  # noqa: F811
     with connect() as conn:
         plain = kb.create_task(conn, title="no pr", assignee="executor")
         _review(conn, plain, kb.claim_task(conn, plain).current_run_id, commit="abc")
         assert _children(conn, plain) == []
 
         bogus = kb.create_task(conn, title="bad url", assignee="executor")
-        _review(conn, bogus, kb.claim_task(conn, bogus).current_run_id,
-                published_pr="https://github.com/acme/repo/pulls")
+        _review(
+            conn,
+            bogus,
+            kb.claim_task(conn, bogus).current_run_id,
+            published_pr="https://github.com/acme/repo/pulls",
+        )
         assert _children(conn, bogus) == []
 
-        own = kb.create_task(conn, title="self", assignee="revisor")
-        run = kb.claim_task(conn, own).current_run_id
-        _review(conn, own, run, published_pr=PR)
-        assert _children(conn, own) == []
+
+@pytest.mark.parametrize("reviewer", [None, "Executor"])
+@pytest.mark.parametrize("running", [False, True])
+def test_pr_requires_independent_reviewer_before_handoff(github, reviewer, running):  # noqa: F811
+    with connect() as conn:
+        metadata = {"published_pr": PR, "head_sha": "a" * 40}
+        tid = kb.create_task(conn, title="impl", assignee="executor")
+        run = None
+        if running:
+            claimed = kb.claim_task(conn, tid)
+            assert claimed is not None
+            run = claimed.current_run_id
+        before = list(conn.iterdump())
+        ok, reason = kb.request_review(
+            conn,
+            tid,
+            reviewer=reviewer,
+            expected_run_id=run,
+            metadata=metadata,
+            with_reason=True,
+        )
+        assert not ok and "independent reviewer" in reason
+        assert list(conn.iterdump()) == before
+        assert kb.request_review(
+            conn, tid, reviewer="revisor", expected_run_id=run, metadata=metadata
+        )
+        parent = kb.get_task(conn, tid)
+        assert parent is not None and parent.completion_contract == PR
+        (child_id,) = _children(conn, tid)
+        child = kb.get_task(conn, child_id)
+        assert (
+            child is not None
+            and child.assignee == "default"
+            and child.completion_contract == PR
+        )

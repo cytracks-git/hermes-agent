@@ -1380,13 +1380,18 @@ def create_task(
                 if not ci and idempotency_key:
                     row = conn.execute(
                         "SELECT id FROM tasks WHERE idempotency_key = ? AND status != 'archived' "
-                        "ORDER BY created_at DESC LIMIT 1", (idempotency_key,),
+                        "ORDER BY created_at DESC LIMIT 1",
+                        (idempotency_key,),
                     ).fetchone()
                     if row:
                         return row["id"]
-                task_status, tenant = initial_task_state(conn, parents, initial_status, triage, tenant)
+                task_status, tenant = initial_task_state(
+                    conn, parents, initial_status, triage, tenant
+                )
                 if ci:
-                    existing = reuse_ci(conn, completion_contract, idempotency_key, parents, tenant)
+                    existing = reuse_ci(
+                        conn, completion_contract, idempotency_key, parents, tenant
+                    )
                     if existing:
                         return existing
                 # Project worktree: fresh dir under the repo + deterministic
@@ -3421,6 +3426,13 @@ def request_review(
                 implementer = arow["profile"] if arow else None
             if implementer is None and trow["assignee"] != reviewer:
                 implementer = trow["assignee"]
+            if isinstance(metadata, dict) and metadata.get("published_pr"):
+                if (
+                    not reviewer
+                    or not implementer
+                    or reviewer == _canonical_assignee(implementer)
+                ):
+                    return _ret(False, "published_pr requires an independent reviewer")
             assignee_sql = ", assignee = ?" if reviewer is not None else ""
             run_guard = "" if expected_run_id is None else " AND current_run_id = ?"
             params: tuple[Any, ...] = (
@@ -3463,7 +3475,7 @@ def request_review(
                 payload["artifacts"] = staged
             from hermes_cli.kanban_review_ci import spawn_ci_child
 
-            ci_child = spawn_ci_child(conn, task_id, metadata, reviewer, implementer)
+            ci_child = spawn_ci_child(conn, task_id, metadata)
             if ci_child:
                 payload["ci_child"] = ci_child
             _append_event(conn, task_id, "review_requested", payload, run_id=run_id)
@@ -3885,7 +3897,11 @@ def specify_triage_task(
 
 
 def archive_task(
-    conn: sqlite3.Connection, task_id: str, *, signal_fn=None, reason: Optional[str] = None,
+    conn: sqlite3.Connection,
+    task_id: str,
+    *,
+    signal_fn=None,
+    reason: Optional[str] = None,
     expected_pr: Optional[tuple[str, str]] = None,
 ) -> bool:
     """Archive a task; a *running* task's host-local worker is terminated.
@@ -3907,38 +3923,61 @@ def archive_task(
     with write_txn(conn):
         row = conn.execute(
             "SELECT status, claim_lock, worker_pid, worker_started_at, current_run_id, "
-            "completion_contract FROM tasks WHERE id = ?", (task_id,),
+            "completion_contract FROM tasks WHERE id = ?",
+            (task_id,),
         ).fetchone()
         if not row:
             return False
         if expected_pr is not None and (
-            (row["completion_contract"], row["status"]) != expected_pr or not reason
-            or row["status"] == "running" or row["current_run_id"] is not None
-            or row["worker_pid"] is not None or row["claim_lock"] is not None
+            (row["completion_contract"], row["status"]) != expected_pr
+            or not reason
+            or row["status"] == "running"
+            or row["current_run_id"] is not None
+            or row["worker_pid"] is not None
+            or row["claim_lock"] is not None
         ):
             return False
         was_running = row["status"] == "running"
-        prev_pid, prev_lock, prev_started = row["worker_pid"], row["claim_lock"], row["worker_started_at"]
+        prev_pid, prev_lock, prev_started = (
+            row["worker_pid"],
+            row["claim_lock"],
+            row["worker_started_at"],
+        )
         cur = conn.execute(
             "UPDATE tasks SET status = 'archived', "
             "    claim_lock = NULL, claim_expires = NULL, worker_pid = NULL, worker_started_at = NULL "
-            "WHERE id = ? AND status != 'archived'", (task_id,),
+            "WHERE id = ? AND status != 'archived'",
+            (task_id,),
         )
         if cur.rowcount != 1:
             return False
         # Archived mid-run (dashboard): close the run so history isn't orphaned.
         run_id = _end_run(
-            conn, task_id, outcome="reclaimed", status="reclaimed",
+            conn,
+            task_id,
+            outcome="reclaimed",
+            status="reclaimed",
             summary="task archived with run still active",
         )
-        _append_event(conn, task_id, "archived", {"reason": reason} if reason else None, run_id=run_id)
+        _append_event(
+            conn,
+            task_id,
+            "archived",
+            {"reason": reason} if reason else None,
+            run_id=run_id,
+        )
         if expected_pr is not None and reason:
             from hermes_cli.kanban_review_ci import RECONCILER
+
             add_comment(conn, task_id, RECONCILER, reason)
     if was_running:
-        termination = _terminate_reclaimed_worker(prev_pid, prev_lock, signal_fn=signal_fn, started_at=prev_started)
+        termination = _terminate_reclaimed_worker(
+            prev_pid, prev_lock, signal_fn=signal_fn, started_at=prev_started
+        )
         with write_txn(conn):
-            _append_event(conn, task_id, "archive_worker_termination", termination, run_id=run_id)
+            _append_event(
+                conn, task_id, "archive_worker_termination", termination, run_id=run_id
+            )
     # No lote de PRs, não promova outro alvo entre a leitura e seu arquivo.
     # A promoção normal fica para o próximo tick do dispatcher.
     if expected_pr is None:

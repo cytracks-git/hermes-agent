@@ -39,14 +39,22 @@ def _api(endpoint: str, *, query: str | None = None, paginate: bool = False):
 def collect_review_head(contract: str) -> dict:
     # O parecer do miolo mede o head, não espera o CI nem atesta integração.
     match = _PR.fullmatch(contract)
-    receipt = {"ok": False, "classification": "infra", "pr_url": contract, "head_sha": None,
-               "recovery": "Measure the current head and review it before retrying.", "checks": []}
+    receipt = {
+        "ok": False,
+        "classification": "infra",
+        "pr_url": contract,
+        "head_sha": None,
+        "recovery": "Measure the current head and review it before retrying.",
+        "checks": [],
+    }
     if match is None:
         return receipt
     try:
         pr = _api(f"repos/{match[1]}/pulls/{match[2]}")
         head = pr["head"]["sha"]
-        if re.fullmatch(r"[a-f0-9]{40}", head) and (pr["state"] == "open" or pr.get("merged") is True):
+        if re.fullmatch(r"[a-f0-9]{40}", head) and (
+            pr["state"] == "open" or pr.get("merged") is True
+        ):
             receipt.update(ok=True, classification="review", head_sha=head)
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
         receipt["detail"] = "GitHub head unavailable"
