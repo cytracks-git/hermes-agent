@@ -11,7 +11,8 @@ from hermes_cli.kanban_pr_acceptance import _PR, collect_acceptance, collect_rev
 def _snapshot(conn, task_id):
     row = conn.execute(
         "SELECT current_run_id, status, completion_contract, idempotency_key, "
-        "(SELECT MAX(id) FROM task_events WHERE task_id=tasks.id AND kind='pr_requested') "
+        "(SELECT MAX(id) FROM task_events WHERE task_id=tasks.id AND kind='pr_requested'), "
+        "assignee "
         "FROM tasks WHERE id=?",
         (task_id,),
     ).fetchone()
@@ -22,7 +23,7 @@ def prepare_acceptance(conn, task_id, expected_run_id, metadata):
     snapshot = _snapshot(conn, task_id)
     if snapshot is None:
         return False
-    run_id, status, contract, key, request_id = snapshot
+    run_id, status, contract, key, request_id, assignee = snapshot
     meta = metadata if isinstance(metadata, dict) else {}
     published_pr = meta.get("published_pr")
     match = _PR.fullmatch(published_pr) if isinstance(published_pr, str) else None
@@ -46,7 +47,7 @@ def prepare_acceptance(conn, task_id, expected_run_id, metadata):
                 (published_pr, task_id),
             )
         contract = published_pr
-        snapshot = (run_id, status, contract, key, request_id)
+        snapshot = (run_id, status, contract, key, request_id, assignee)
     if not contract or contract == "local-only":
         return False
     requested = None
@@ -72,25 +73,34 @@ def prepare_acceptance(conn, task_id, expected_run_id, metadata):
     else:
         receipt = collect_acceptance(contract, published_pr, accepted_sha=accepted)
     head = receipt.get("head_sha")
+    # O pedido delimita o alvo, mas só o parecer declara o SHA julgado.
+    # Um claim muda review para running; o evento sobrevive a essa transição.
+    review = (
+        (key or "").startswith("pr-opinion:")
+        or assignee in {"revisor", "guardiao"}
+        or meta.get("independent_review_on_accepted_sha")
+        or "review_outcome" in meta
+        or conn.execute(
+            "SELECT 1 FROM task_events WHERE task_id=? AND kind='review_requested' LIMIT 1",
+            (task_id,),
+        ).fetchone()
+    )
     if receipt["ok"] and (
         any(
             sha is not None and sha != head
             for sha in (
                 accepted,
                 meta.get("head_sha"),
+                meta.get("head"),
                 requested,
             )
         )
-        or (local_review and not (accepted or meta.get("head_sha") or requested))
-        or (
-            (key or "").startswith("pr-opinion:")
-            and not (accepted or meta.get("head_sha"))
-        )
+        or (review and not (accepted or meta.get("head_sha")))
     ):
         receipt.update(
             ok=False,
             classification="stale",
-            detail="Review must name the exact current PR head.",
+            detail="Review must name the exact current PR head in accepted_sha or head_sha.",
         )
     if receipt["ok"]:
         receipt["accepted_sha"] = head

@@ -3391,7 +3391,7 @@ def request_review(
                 return _ret(False, "parent dependencies are not satisfied")
             trow = conn.execute(
                 "SELECT assignee, status, claim_lock, current_run_id, worker_pid, "
-                "worker_started_at FROM tasks WHERE id = ?", (task_id,),
+                "worker_started_at, completion_contract FROM tasks WHERE id = ?", (task_id,),
             ).fetchone()
             if trow is None:
                 return _ret(False, "task not found")
@@ -3430,6 +3430,11 @@ def request_review(
                 implementer = arow["profile"] if arow else None
             if implementer is None and trow["assignee"] != reviewer:
                 implementer = trow["assignee"]
+            # Resolver sob o mesmo lock antes de validar, encerrar o run e vincular o CI.
+            # Uma declaração explícita inválida não pode cair no contrato por omissão.
+            contract = trow["completion_contract"]
+            if contract and contract != "local-only":
+                metadata = {"published_pr": contract, **(metadata or {})}
             if isinstance(metadata, dict) and "published_pr" in metadata:
                 from hermes_cli.kanban_pr_acceptance import _PR
 

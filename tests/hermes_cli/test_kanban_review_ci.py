@@ -75,9 +75,10 @@ def test_review_with_published_pr_spawns_ci_child_gated_on_latest_exact_head(git
         assert _children(conn, tid) == [child_id]
         assert "c" * 40 in kb.list_comments(conn, child_id)[-1].body
 
-        assert not kb.complete_task(conn, tid, summary="miolo no head superado")
+        assert not kb.complete_task(conn, tid, metadata={"accepted_sha": sha})
         github.update(head="c" * 40, conclusion="pending")
-        assert kb.complete_task(conn, tid, summary="miolo PASSA")
+        assert not kb.complete_task(conn, tid, summary="miolo PASSA")
+        assert kb.complete_task(conn, tid, metadata={"head_sha": "c" * 40})
         parent = kb.get_task(conn, tid)
         assert parent is not None and parent.accepted_sha == "c" * 40
         sha = "c" * 40
@@ -146,6 +147,71 @@ def test_invalid_publication_refused_before_ending_run(github, publication):  # 
         assert kb.complete_task(conn, coord)
         child = kb.get_task(conn, coord)
         assert child is not None and child.accepted_sha == "a" * 40
+
+
+@pytest.mark.parametrize("contract", [PR, "acme/repo"])
+def test_contract_review_resolves_pr_before_handoff(github, contract):  # noqa: F811
+    a, b = "a" * 40, "b" * 40
+    with connect() as conn:
+        tid = kb.create_task(
+            conn, title="impl", assignee="executor", completion_contract=contract
+        )
+        claimed = kb.claim_task(conn, tid)
+        assert claimed is not None
+        run = claimed.current_run_id
+        before = list(conn.iterdump())
+        ok, reason = kb.request_review(
+            conn,
+            tid,
+            expected_run_id=run,
+            metadata={"head_sha": a},
+            reviewer="revisor" if contract != PR else None,
+            with_reason=True,
+        )
+        error = "independent reviewer" if contract == PR else "published_pr"
+        assert not ok and error in reason
+        assert not kb.request_review(
+            conn,
+            tid,
+            expected_run_id=run,
+            reviewer="revisor",
+            metadata={"published_pr": None},
+        )
+        assert list(conn.iterdump()) == before
+        publication = {} if contract == PR else {"published_pr": PR}
+        _review(conn, tid, run, head_sha=a, **publication)
+        (coord,) = _children(conn, tid)
+        assert a in kb.list_comments(conn, coord)[-1].body
+        claimed = kb.claim_review_task(conn, tid)
+        assert claimed is not None
+        run = claimed.current_run_id
+        github.update(head=b)
+        for evidence in (None, {"accepted_sha": a}, {"accepted_sha": b}):
+            assert not kb.complete_task(
+                conn, tid, expected_run_id=run, metadata=evidence
+            )
+        assert kb.request_changes(
+            conn, tid, reason="head changed", expected_run_id=run
+        )[0]
+        claimed = kb.claim_task(conn, tid)
+        assert claimed is not None
+        assert kb.request_review(
+            conn, tid, expected_run_id=claimed.current_run_id, metadata={"head_sha": b}
+        )
+        assert _children(conn, tid) == [coord]
+        assert b in kb.list_comments(conn, coord)[-1].body
+        claimed = kb.claim_review_task(conn, tid)
+        assert claimed is not None
+        assert kb.complete_task(
+            conn, tid, expected_run_id=claimed.current_run_id, metadata={"head_sha": b}
+        )
+        assert kb.complete_task(conn, coord, metadata={"accepted_sha": b})
+        for card in (tid, coord):
+            row = conn.execute(
+                "SELECT completion_contract, accepted_sha FROM tasks WHERE id=?",
+                (card,),
+            ).fetchone()
+            assert tuple(row) == (PR, b)
 
 
 @pytest.mark.parametrize("reviewer", [None, "Executor"])
