@@ -105,6 +105,12 @@ def get_fallback_chain(config: dict[str, Any] | None) -> list[dict[str, Any]]:
     provider/model/base_url route as an earlier entry. The returned list always contains fresh dict
     copies.
     """
+    from agent.delegation_context import owned_kanban_task
+
+    # No worker a seleção é do dispatcher. Reaplicar a cadeia aqui poderia
+    # ignorar o pin do card ou usar uma entrada recusada pelo planejamento.
+    if owned_kanban_task():
+        return []
     config = config or {}
     chain: list[dict[str, Any]] = []
     seen: set[tuple[str, str, str]] = set()
