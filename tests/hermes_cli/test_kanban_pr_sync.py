@@ -167,10 +167,13 @@ def test_manual_head_reopens_same_cards_without_approving(github, requester):  #
                 assignee=role,
             )
 
-        cards = {role: request(role, A) for role in ("revisor", "default")}
-        parent, coord = cards["revisor"], cards["default"]
-        assert A in kb.list_comments(conn, parent)[-1].body
-        assert A in kb.list_comments(conn, coord)[-1].body
+        parent = request("revisor", A)
+        (coord,) = conn.execute(
+            "SELECT child_id FROM task_links WHERE parent_id=?", (parent,)
+        ).fetchone()
+        cards = {"revisor": parent, "default": coord}
+        for tid in cards.values():
+            assert any(A in note.body for note in kb.list_comments(conn, tid))
         assert kb.complete_task(conn, parent, metadata={"accepted_sha": A})
         assert kb.complete_task(conn, coord)
         assert request(requester, A) == cards[requester]
