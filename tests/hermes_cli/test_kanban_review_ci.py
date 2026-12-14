@@ -75,10 +75,24 @@ def test_review_with_published_pr_spawns_ci_child_gated_on_latest_exact_head(git
         assert _children(conn, tid) == [child_id]
         assert "c" * 40 in kb.list_comments(conn, child_id)[-1].body
 
-        assert not kb.complete_task(conn, tid, metadata={"accepted_sha": sha})
+        claimed = kb.claim_review_task(conn, tid)
+        assert claimed is not None
+        run = claimed.current_run_id
+        approved = {"review_outcome": "approved"}
+        assert not kb.complete_task(
+            conn, tid, expected_run_id=run, metadata=dict(approved, accepted_sha=sha)
+        )
         github.update(head="c" * 40, conclusion="pending")
-        assert not kb.complete_task(conn, tid, summary="miolo PASSA")
-        assert kb.complete_task(conn, tid, metadata={"head_sha": "c" * 40})
+        assert not kb.complete_task(
+            conn, tid, expected_run_id=run, summary="miolo PASSA", metadata=approved
+        )
+        pending = kb.get_task(conn, tid)
+        assert pending is not None and "exact current PR head" in (
+            pending.last_failure_error or ""
+        )
+        assert kb.complete_task(
+            conn, tid, expected_run_id=run, metadata=dict(approved, head_sha="c" * 40)
+        )
         parent = kb.get_task(conn, tid)
         assert parent is not None and parent.accepted_sha == "c" * 40
         sha = "c" * 40
@@ -143,7 +157,15 @@ def test_invalid_publication_refused_before_ending_run(github, publication):  # 
         task = kb.get_task(conn, tid)
         assert task is not None and task.completion_contract == PR
         (coord,) = _children(conn, tid)
-        assert kb.complete_task(conn, tid, metadata={"accepted_sha": "a" * 40})
+        claimed = kb.claim_review_task(conn, tid)
+        assert claimed is not None
+        run = claimed.current_run_id
+        assert kb.complete_task(
+            conn,
+            tid,
+            expected_run_id=run,
+            metadata={"accepted_sha": "a" * 40, "review_outcome": "approved"},
+        )
         assert kb.complete_task(conn, coord)
         child = kb.get_task(conn, coord)
         assert child is not None and child.accepted_sha == "a" * 40
@@ -186,9 +208,12 @@ def test_contract_review_resolves_pr_before_handoff(github, contract):  # noqa: 
         assert claimed is not None
         run = claimed.current_run_id
         github.update(head=b)
-        for evidence in (None, {"accepted_sha": a}, {"accepted_sha": b}):
+        for evidence in ({}, {"accepted_sha": a}, {"accepted_sha": b}):
             assert not kb.complete_task(
-                conn, tid, expected_run_id=run, metadata=evidence
+                conn,
+                tid,
+                expected_run_id=run,
+                metadata=dict(evidence, review_outcome="approved"),
             )
         assert kb.request_changes(
             conn, tid, reason="head changed", expected_run_id=run
@@ -203,7 +228,10 @@ def test_contract_review_resolves_pr_before_handoff(github, contract):  # noqa: 
         claimed = kb.claim_review_task(conn, tid)
         assert claimed is not None
         assert kb.complete_task(
-            conn, tid, expected_run_id=claimed.current_run_id, metadata={"head_sha": b}
+            conn,
+            tid,
+            expected_run_id=claimed.current_run_id,
+            metadata={"head_sha": b, "review_outcome": "approved"},
         )
         assert kb.complete_task(conn, coord, metadata={"accepted_sha": b})
         for card in (tid, coord):
