@@ -63,6 +63,56 @@ def test_promote_stuck_todo_succeeds(conn):
     assert kb.get_task(conn, child).status == "ready"
 
 
+@pytest.mark.parametrize("with_parent", [False, True])
+def test_promote_specified_triage_once(conn, with_parent):
+    parents = [kb.create_task(conn, title="parent", assignee="setup")] if with_parent else []
+    body = "91 ids recoded. Aceite: parecer do revisor."
+    specified = kb.create_task(
+        conn, title="T15 recode", assignee="revisor", body=body, triage=True, parents=parents,
+    )
+    original = kb.get_task(conn, specified)
+    assert original is not None and original.status == "triage"
+    before = kb.list_events(conn, specified)
+    if parents:
+        for dry_run in (True, False):
+            ok, err = kb.promote_task(conn, specified, actor="rel", dry_run=dry_run)
+            assert not ok and err and parents[0] in err
+            assert kb.get_task(conn, specified) == original
+            assert kb.list_events(conn, specified) == before
+        assert kb.complete_task(conn, parents[0], summary="done")
+
+    assert kb.promote_task(conn, specified, actor="rel", dry_run=True) == (True, None)
+    assert kb.get_task(conn, specified) == original
+    assert kb.list_events(conn, specified) == before
+
+    assert kb.promote_task(conn, specified, actor="rel", reason="recovery") == (True, None)
+    ok, err = kb.promote_task(conn, specified, actor="rel")
+    assert not ok and err and "ready" in err
+    task = kb.get_task(conn, specified)
+    assert task is not None
+    assert (task.status, task.body, task.assignee) == ("ready", body, "revisor")
+    assert kb.parent_ids(conn, specified) == parents
+    events = kb.list_events(conn, specified)
+    assert events[:-1] == before
+    assert events[-1].kind == "promoted_manual"
+    assert events[-1].payload == {"actor": "rel", "reason": "recovery"}
+
+
+@pytest.mark.parametrize("body, assignee", [
+    ("", "revisor"), (" \t\n", "revisor"), (None, "revisor"), ("Review", None),
+])
+def test_promote_refuses_unspecified_triage(conn, body, assignee):
+    empty = kb.create_task(conn, title="stub", body=body, assignee=assignee, triage=True)
+    original = kb.get_task(conn, empty)
+    assert original is not None and original.status == "triage"
+    before = kb.list_events(conn, empty)
+    for dry_run in (True, False):
+        ok, err = kb.promote_task(conn, empty, actor="rel", dry_run=dry_run)
+        assert not ok and err and "specify" in err
+        assert kb.get_task(conn, empty) == original
+        assert kb.list_events(conn, empty) == before
+
+
 def test_promote_refuses_undone_parent_and_names_the_real_remedy(conn):
     # #106195: promotion must never report a 'ready' that the first claim reverts.
     child, (parent,) = _stuck_todo(conn, parents_done=False)
