@@ -1,0 +1,102 @@
+name: Rel promote Python
+
+on:
+  pull_request:
+    branches: [base/rel-promote-1512]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Rel promote Python / tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    outputs:
+      sha: ${{ steps.checkout.outputs.commit }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        id: checkout
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+      - uses: ./.github/actions/setup-pm
+        with:
+          packages: ripgrep,pnpm
+          extras: '["all", "anthropic", "bedrock", "mistral", "fal", "modal", "daytona", "vercel", "parallel-web", "keychain"]'
+          test-environment: "true"
+      - run: just test --fail-on-skip tests/hermes_cli/test_kanban_promote.py --junitxml="$RUNNER_TEMP/promote.xml"
+        env:
+          HERMES_TEST_WORKERS: "4"
+          PYTHON_CPU_COUNT: "4"
+      # O runner aceita coleta vazia para arquivos filtrados; aqui ela não comprova promoção.
+      - shell: python
+        run: |
+          import os
+          from pathlib import Path
+          from defusedxml import ElementTree as ET
+
+          cases = ET.parse(Path(os.environ["RUNNER_TEMP"]) / "promote.xml").findall(".//testcase")
+          if not any(case.get("classname") == "tests.hermes_cli.test_kanban_promote" for case in cases):
+              raise SystemExit("Missing promotion tests")
+          if any(case.find(tag) is not None for case in cases for tag in ("skipped", "failure", "error")):
+              raise SystemExit("Unsuccessful promotion tests")
+      - run: just test-all
+        env:
+          HERMES_TEST_WORKERS: "4"
+          PYTHON_CPU_COUNT: "4"
+
+  lint:
+    name: Rel promote Python / lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      sha: ${{ steps.checkout.outputs.commit }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        id: checkout
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+      - uses: ./.github/actions/setup-pm
+        with:
+          test-environment: "true"
+      - env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: just check --base "$BASE_SHA"
+
+  gate:
+    name: Rel promote Python / gate
+    if: always()
+    needs: [tests, lint]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - shell: python
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          TESTS_RESULT: ${{ needs.tests.result }}
+          TESTS_SHA: ${{ needs.tests.outputs.sha }}
+          LINT_RESULT: ${{ needs.lint.result }}
+          LINT_SHA: ${{ needs.lint.outputs.sha }}
+        run: |
+          import os
+          import re
+
+          head = os.environ["HEAD_SHA"]
+          if not re.fullmatch(r"[0-9a-f]{40}", head):
+              raise SystemExit("invalid Python evidence: missing or malformed head")
+          for job in ("TESTS", "LINT"):
+              result = os.environ[f"{job}_RESULT"]
+              sha = os.environ[f"{job}_SHA"]
+              if result != "success" or sha != head:
+                  raise SystemExit(f"invalid Python evidence: {job} result={result!r} sha={sha!r} expected={head}")
