@@ -3453,17 +3453,14 @@ def promote_task(
         if row is None:
             return False, f"task {task_id} not found"
 
-        cur_status = row["status"]
-        if cur_status == "triage":
-            if not (row["body"] or "").strip() or not (row["assignee"] or "").strip():
-                return False, (
-                    f"task {task_id} is 'triage'; specify a body and an assignee before promotion"
-                )
-        elif cur_status not in ("todo", "blocked"):
+        cur_status, body, assignee = row
+        if cur_status not in ("todo", "blocked", "triage"):
             return False, (
                 f"task {task_id} is {cur_status!r}; promote only applies to "
-                f"'todo', 'blocked', or specified 'triage'"
+                "'todo', 'blocked', or specified 'triage'"
             )
+        if cur_status == "triage" and not ((body or "").strip() and (assignee or "").strip()):
+            return False, f"task {task_id} is 'triage'; specify a body and an assignee before promotion"
 
         # O primeiro claim devolveria a tarefa a todo se algum pai estivesse aberto (#106195).
         unsatisfied = [pid for pid, _ in unsatisfied_parents(conn, task_id)]
@@ -3475,16 +3472,14 @@ def promote_task(
                 f"`hermes kanban unlink <parent_id> {task_id}`)"
             )
 
-        if dry_run:
-            return True, None
-
-        upd = conn.execute(
-            "UPDATE tasks SET status = 'ready' WHERE id = ? AND status = ?",
-            (task_id, cur_status),
-        )
-        if upd.rowcount != 1:
-            return False, f"task {task_id} status changed during promotion"
-        _append_event(conn, task_id, "promoted_manual", {"actor": actor, "reason": reason})
+        if not dry_run:
+            upd = conn.execute(
+                "UPDATE tasks SET status = 'ready' WHERE id = ? AND status = ?",
+                (task_id, cur_status),
+            )
+            if upd.rowcount != 1:
+                return False, f"task {task_id} status changed during promotion"
+            _append_event(conn, task_id, "promoted_manual", {"actor": actor, "reason": reason})
 
     return True, None
 
