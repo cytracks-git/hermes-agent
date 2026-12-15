@@ -3441,43 +3441,46 @@ def promote_task(
     conn: sqlite3.Connection, task_id: str, *, actor: str, reason: Optional[str] = None,
     dry_run: bool = False,
 ) -> tuple[bool, Optional[str]]:
-    """Operator promotion ``todo``/``blocked`` -> ``ready`` with an audit event.
-    Refused while a parent is unfinished; ``dry_run`` only validates.
-    Returns ``(ok, reason)``."""
-    cur_status = _task_status(conn, task_id)
-    if cur_status is None:
-        return False, f"task {task_id} not found"
+    """Promove todo, blocked ou triage com corpo e responsável para ready.
 
-    if cur_status not in ("todo", "blocked"):
-        return False, (
-            f"task {task_id} is {cur_status!r}; promote only applies to "
-            f"'todo' or 'blocked'"
-        )
+    Pais pendentes impedem a promoção. dry_run apenas valida.
+    """
+    # A especificação e os vínculos podem mudar sem alterar o status.
+    with contextlib.nullcontext() if dry_run else write_txn(conn):
+        row = conn.execute(
+            "SELECT status, body, assignee FROM tasks WHERE id = ?", (task_id,),
+        ).fetchone()
+        if row is None:
+            return False, f"task {task_id} not found"
 
-    # No override: claim_task demotes ready -> todo on an undone parent whichever
-    # writer set 'ready', so a forced promotion would only report a success the
-    # first claim silently reverts (#106195). The dependency itself is the knob.
-    parents = conn.execute(
-        "SELECT t.id, t.status FROM tasks t "
-        "JOIN task_links l ON l.parent_id = t.id "
-        "WHERE l.child_id = ?", (task_id,),
-    ).fetchall()
-    unsatisfied = [p["id"] for p in parents if p["status"] not in ("done", "archived")]
-    if unsatisfied:
-        return False, (
-            f"unsatisfied parent dependencies: {', '.join(unsatisfied)} "
-            f"(the ready -> running claim re-checks parents, so promotion cannot "
-            f"bypass them; complete the parents or drop the link with "
-            f"`hermes kanban unlink <parent_id> {task_id}`)"
-        )
+        cur_status = row["status"]
+        if cur_status == "triage":
+            if not (row["body"] or "").strip() or not (row["assignee"] or "").strip():
+                return False, (
+                    f"task {task_id} is 'triage'; specify a body and an assignee before promotion"
+                )
+        elif cur_status not in ("todo", "blocked"):
+            return False, (
+                f"task {task_id} is {cur_status!r}; promote only applies to "
+                f"'todo', 'blocked', or specified 'triage'"
+            )
 
-    if dry_run:
-        return True, None
+        # O primeiro claim devolveria a tarefa a todo se algum pai estivesse aberto (#106195).
+        unsatisfied = [pid for pid, _ in unsatisfied_parents(conn, task_id)]
+        if unsatisfied:
+            return False, (
+                f"unsatisfied parent dependencies: {', '.join(unsatisfied)} "
+                f"(the ready -> running claim re-checks parents, so promotion cannot "
+                f"bypass them; complete the parents or drop the link with "
+                f"`hermes kanban unlink <parent_id> {task_id}`)"
+            )
 
-    with write_txn(conn):
+        if dry_run:
+            return True, None
+
         upd = conn.execute(
-            "UPDATE tasks SET status = 'ready' "
-            "WHERE id = ? AND status IN ('todo', 'blocked')", (task_id,),
+            "UPDATE tasks SET status = 'ready' WHERE id = ? AND status = ?",
+            (task_id, cur_status),
         )
         if upd.rowcount != 1:
             return False, f"task {task_id} status changed during promotion"
